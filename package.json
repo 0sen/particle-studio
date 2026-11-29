@@ -1,0 +1,20 @@
+{
+  "name": "particle-studio",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "serve": "node tools/serve.mjs",
+    "vendor": "node tools/vendor.mjs",
+    "bake": "node tools/bake.mjs",
+    "library": "node tools/build-library.mjs",
+    "embed": "esbuild src/embed/particle-sculpture.js --bundle --format=esm --minify --outfile=dist/particle-sculpture.js",
+    "e2e": "node tools/e2e.mjs",
+    "skill": "node tools/build-skill.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.0",
+    "esbuild": "0.24.0",
+    "three": "0.170.0"
+  },
+  "license": "MIT"
+}

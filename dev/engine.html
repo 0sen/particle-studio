@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Engine harness</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0b0c; }
+  canvas { width: 100vw; height: 100vh; display: block; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+  import { createSculpture } from '../src/engine/sculpture.js';
+  import { sampleSubject } from '../src/samplers/procedural.js';
+  import { decodePts } from '../src/core/pts.js';
+  const q = new URLSearchParams(location.search);
+  const sculpture = createSculpture(document.getElementById('c'), {
+    idleRotation: false,
+    glyphs: (q.get('glyphs') || 'triangle').split(','),
+    hover: { mode: q.get('hover') || 'repel' },
+    direction: q.get('direction') || 'down',
+  });
+  // With ?lib=1, a and b name baked library subjects instead of procedural ones.
+  const fromLibrary = async (name) => {
+    const res = await fetch(`../library/${encodeURIComponent(name)}.pts`);
+    if (!res.ok) throw new Error(`No library subject: ${name}`);
+    return decodePts(await res.arrayBuffer());
+  };
+  const [a, b] = [q.get('a') || 'brain', q.get('b') || 'lightbulb'];
+  const [subjectA, subjectB] = q.get('lib') === '1'
+    ? await Promise.all([fromLibrary(a), fromLibrary(b)])
+    : [sampleSubject(a, 20000), sampleSubject(b, 20000)];
+  sculpture.setSubjects(subjectA, subjectB);
+  window.sculpture = sculpture;
+  window.ready = true;
+</script>
+</body>
+</html>

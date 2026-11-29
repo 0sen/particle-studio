@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Particle sculpture example</title>
+<style>
+  body { margin: 0; background: #0b0b0c; color: #eeede8; font: 16px/1.5 system-ui, sans-serif; }
+
+  /* A scroll hero: the sculpture is 300vh tall and pins its canvas; the copy is pinned beside it. */
+  .hero { position: relative; }
+  .hero particle-sculpture { height: 300vh; }
+  .overlay { position: absolute; inset: 0; pointer-events: none; }
+  .copy {
+    position: sticky; top: 0; height: 100vh; box-sizing: border-box;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 0 6vw; max-width: 30rem;
+  }
+  .copy h1 { margin: 0 0 0.5rem; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.05; letter-spacing: -0.02em; }
+  .copy a { pointer-events: auto; color: inherit; }
+
+  /* Wide screens: the shape sits on the right, clear of the copy. The canvas follows the element's width. */
+  @media (min-width: 900px) {
+    .hero particle-sculpture { margin-left: 40%; }
+  }
+  /* Narrow screens: copy at the top over a solid backing. */
+  @media (max-width: 899px) {
+    .copy { height: auto; padding: 1.25rem 6vw; max-width: none; background: #0b0b0c; }
+  }
+  /* The sculpture could not start (no WebGL 2, or a file failed): no tall empty scroll. */
+  .hero.no-sculpture particle-sculpture { display: none; }
+  .hero.no-sculpture .overlay { position: static; }
+  .hero.no-sculpture .copy { position: static; height: auto; padding-block: 18vh; }
+
+  section.after { padding: 20vh 6vw; }
+</style>
+<script type="module" src="particle-sculpture.js"></script>
+</head>
+<body>
+<!-- Serve this folder over http (for example: npx serve). Opening the file from disk blocks the fetches. -->
+<div class="hero" id="hero">
+  <particle-sculpture config="sculpture.json" role="img" aria-label="A seed of particles that grows into a tree"></particle-sculpture>
+  <div class="overlay">
+    <div class="copy">
+      <h1>From seed to tree</h1>
+      <p>Scroll to grow it. Move the pointer over the shape. <a href="#after">Skip ahead</a></p>
+    </div>
+  </div>
+</div>
+<section class="after" id="after"><p>The rest of the page continues here.</p></section>
+
+<script type="module">
+  await customElements.whenDefined('particle-sculpture');
+  const hero = document.getElementById('hero');
+  if (!(await hero.querySelector('particle-sculpture').ready)) hero.classList.add('no-sculpture');
+</script>
+</body>
+</html>

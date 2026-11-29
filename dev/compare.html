@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model comparison</title>
+<style>
+  html, body { margin: 0; min-height: 100%; background: #0b0b0c; color: #eeede8; font: 13px/1.5 ui-sans-serif, system-ui, "Segoe UI", sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding: 14px 20px; border-bottom: 1px solid #242428; }
+  h1 { font-size: 15px; margin: 0 12px 0 0; }
+  label { display: flex; gap: 8px; align-items: center; color: #a8a7a0; }
+  output { color: #eeede8; font-family: ui-monospace, Consolas, monospace; min-width: 5ch; }
+  input[type="range"] { accent-color: #eeede8; width: 160px; }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1px; background: #242428; }
+  figure { margin: 0; background: #0b0b0c; }
+  canvas { display: block; width: 100%; aspect-ratio: 1; }
+  figcaption { padding: 10px 20px 16px; }
+  figcaption b { display: block; font-size: 14px; }
+  figcaption span { color: #a8a7a0; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<header>
+  <h1>Model comparison</h1>
+  <label>Count <input id="count" type="range" min="4000" max="40000" step="1000" value="20000"><output id="count-out"></output></label>
+  <label>Size <input id="size" type="range" min="0.006" max="0.03" step="0.001" value="0.014"><output id="size-out"></output></label>
+  <label><input id="rotate" type="checkbox" checked> Rotate</label>
+</header>
+<main id="grid"></main>
+<script type="module">
+  // Dev tool: shows candidate models side by side with the same settings. Candidates are read from
+  // dev/models/ (not committed) and listed in the ?set= file, default dev/models/set.json:
+  //   [{ "label": "...", "note": "...", "file": "name.glb" | "pts": "../library/brain.pts", "rotate": [x, y, z] }]
+  import { createSculpture } from '../src/engine/sculpture.js';
+  import { sampleModelFile } from '../src/samplers/model.js';
+  import { decodePts } from '../src/core/pts.js';
+  import { rotatePointSet, normalise } from '../src/core/pointset.js';
+
+  const $ = (s) => document.querySelector(s);
+  const set = new URLSearchParams(location.search).get('set') || 'models/set.json';
+  const entries = await (await fetch(set)).json();
+  const sculptures = [];
+  window.__sculptures = sculptures;
+
+  async function load(entry) {
+    if (entry.pts) return decodePts(new Uint8Array(await (await fetch(entry.pts)).arrayBuffer()));
+    const blob = await (await fetch(`models/${entry.file}`)).blob();
+    const ps = await sampleModelFile(new File([blob], entry.file), 40000);
+    const geometry = { ...ps, colors: null };
+    return entry.rotate ? normalise(rotatePointSet(geometry, entry.rotate)) : geometry;
+  }
+
+  for (const entry of entries) {
+    const figure = document.createElement('figure');
+    const canvas = document.createElement('canvas');
+    const caption = document.createElement('figcaption');
+    caption.innerHTML = '<b></b><span></span>';
+    caption.querySelector('b').textContent = entry.label;
+    caption.querySelector('span').textContent = 'Loading';
+    figure.append(canvas, caption);
+    $('#grid').append(figure);
+    const sculpture = createSculpture(canvas, { count: 20000 });
+    sculptures.push(sculpture);
+    try {
+      const ps = await load(entry);
+      sculpture.setSubjects(ps, ps);
+      caption.querySelector('span').textContent = entry.note || '';
+    } catch (error) {
+      console.error(error);
+      caption.querySelector('span').textContent = `Could not load: ${error.message}`;
+    }
+  }
+
+  function bind(id, format, apply) {
+    const input = $(`#${id}`);
+    const show = () => { $(`#${id}-out`).textContent = format(Number(input.value)); };
+    input.addEventListener('input', show);
+    input.addEventListener('change', () => sculptures.forEach((s) => s.update(apply(Number(input.value)))));
+    show();
+  }
+  bind('count', (v) => v.toLocaleString('en'), (count) => ({ count }));
+  bind('size', (v) => v.toFixed(3), (glyphSize) => ({ glyphSize }));
+  $('#rotate').addEventListener('change', (e) => sculptures.forEach((s) => s.update({ idleRotation: e.target.checked })));
+</script>
+</body>
+</html>

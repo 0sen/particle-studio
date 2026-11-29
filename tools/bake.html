@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bake</title>
+<script type="importmap">
+{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<script type="module">
+  import { sampleImageFile } from '../src/samplers/image.js';
+  import { sampleModelFile } from '../src/samplers/model.js';
+  import { validateUpload } from '../src/samplers/upload.js';
+  import { normalise, rotatePointSet } from '../src/core/pointset.js';
+  import { encodePts } from '../src/core/pts.js';
+
+  window.bake = async (name, base64, count, rotate) => {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const type = name.toLowerCase().endsWith('.svg') ? 'image/svg+xml' : '';
+    const file = new File([bytes], name, { type });
+    const kind = validateUpload(file);
+    let ps = kind === 'image' ? await sampleImageFile(file, count) : await sampleModelFile(file, count);
+    // Rotation moves the bounding box off-centre, so the result is normalised again.
+    if (rotate.some((d) => d !== 0)) ps = normalise(rotatePointSet(ps, rotate));
+    const out = encodePts(ps);
+    let binary = '';
+    for (let i = 0; i < out.length; i += 0x8000) binary += String.fromCharCode(...out.subarray(i, i + 0x8000));
+    return btoa(binary);
+  };
+  window.ready = true;
+</script>
+</body>
+</html>

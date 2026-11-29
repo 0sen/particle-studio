@@ -1,0 +1,8 @@
+{
+  "subjects": ["../library/seed.pts", "../library/tree.pts"],
+  "direction": "side",
+  "palette": ["#efeadc", "#7bd389", "#efeadc", "#d9a441"],
+  "background": "#0b0b0c",
+  "glyphs": ["triangle"],
+  "fieldCount": 140
+}

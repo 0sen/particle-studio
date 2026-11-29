@@ -1,0 +1,7 @@
+node_modules/
+test-results/
+playwright-report/
+.superpowers/
+dev/models/
+.wrangler/
+dist/particle-sculpture-skill.zip

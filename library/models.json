@@ -1,0 +1,50 @@
+[
+  {
+    "subject": "brain",
+    "file": "sources/brain.glb",
+    "rotate": [
+      0,
+      0,
+      0
+    ],
+    "title": "Human brain, Cerebrum & Brainstem",
+    "author": "FrankJohansson",
+    "authorUrl": "https://sketchfab.com/pranktoy",
+    "source": "https://sketchfab.com/3d-models/human-brain-cerebrum-brainstem-0aa0e33c5c854d1bab7bac9e1c7acaec",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Sampled to points; textures and colours not used."
+  },
+  {
+    "subject": "lightbulb",
+    "file": "sources/lightbulb.glb",
+    "rotate": [
+      0,
+      0,
+      0
+    ],
+    "title": "Incandescent Light Bulb",
+    "author": "lascoyt",
+    "authorUrl": "https://sketchfab.com/lascoyt",
+    "source": "https://sketchfab.com/3d-models/incandescent-light-bulb-36898e66c1d941efa24d7d6aea915a0b",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Sampled to points; textures and colours not used."
+  },
+  {
+    "subject": "car",
+    "file": "sources/car.glb",
+    "rotate": [
+      51,
+      44,
+      46
+    ],
+    "title": "( FREE ) Formula One LP-830 SDC",
+    "author": "SDC PERFORMANCE",
+    "authorUrl": "https://sketchfab.com/3Duae",
+    "source": "https://sketchfab.com/3d-models/free-formula-one-lp-830-sdc-aeebdfa53e294e0390f3c2e8bbfe31b6",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Sampled to points; textures and colours not used."
+  }
+]

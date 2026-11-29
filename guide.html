@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b0c">
+<title>Guide: Particle Studio</title>
+<meta name="description" content="How to use Particle Studio, get shapes from Sketchfab, and prompts to copy for your own website.">
+<link rel="stylesheet" href="demo/guide.css">
+<script type="module" src="dist/particle-sculpture.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="./">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 3.5 10 9.5H3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="17.5" cy="6.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3.6" y="14.1" width="6" height="6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17.5" cy="17.1" r="2" fill="currentColor"/></svg>
+    <span>Particle Studio</span>
+  </a>
+  <nav aria-label="Pages">
+    <a href="./">Studio</a>
+    <a href="demo.html">Demo</a>
+    <a href="evolution.html">Five shapes</a>
+    <a href="guide.html" aria-current="page">Guide</a>
+    <a href="https://github.com/0sen/particle-studio" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>Shapes made of particles, for your own site</h1>
+      <p>Build a sculpture in the studio and download it, or install the Claude skill and ask Claude to add one to your website. This page covers both, where to find 3D shapes, and prompts you can copy.</p>
+      <div class="actions">
+        <a class="btn primary" href="./">Open the studio</a>
+        <a class="btn" href="dist/particle-sculpture-skill.zip" download>Download the skill</a>
+      </div>
+    </div>
+    <div class="hero-stage">
+      <particle-sculpture config="demo/guide-sculpture.json" aria-label="A seed of particles that turns into a tree"></particle-sculpture>
+      <p class="stage-hint">Use the arrows or drag sideways. Move over the shape.</p>
+    </div>
+  </section>
+
+  <nav class="toc" aria-label="On this page">
+    <a href="#start">Start</a>
+    <a href="#skill">The Claude skill</a>
+    <a href="#prompts">Prompts</a>
+    <a href="#sketchfab">Sketchfab shapes</a>
+    <a href="#faq">Questions</a>
+  </nav>
+
+  <section class="block" id="start" aria-labelledby="h-start">
+    <h2 id="h-start">Start in the studio</h2>
+    <div class="body">
+      <ol class="steps">
+        <li><strong>Pick two shapes.</strong> Choose one of the ten ready pairs, pick any two of the 20 library shapes, or upload your own image or 3D model for either side.</li>
+        <li><strong>Set the look.</strong> Glyphs, up to four colours, how strongly the colours group, particle count, background glyphs and the hover effect.</li>
+        <li><strong>Choose how it morphs.</strong> Down follows the page scroll. Side gives arrow buttons and swipe.</li>
+        <li><strong>Export.</strong> You get one zip. Put its files in a folder on your site and add the two lines below where the sculpture should appear.</li>
+      </ol>
+      <div class="copyable">
+        <pre id="snippet">&lt;script type="module" src="particle-sculpture.js"&gt;&lt;/script&gt;
+&lt;particle-sculpture config="sculpture.json"&gt;&lt;/particle-sculpture&gt;</pre>
+        <button class="btn copy" type="button" data-copy="snippet">Copy</button>
+      </div>
+      <p class="note">For a scroll-driven sculpture, make the element taller than the screen, for example <code>style="height: 300vh"</code>. The canvas stays in place while the page scrolls through it.</p>
+    </div>
+  </section>
+
+  <section class="block" id="skill" aria-labelledby="h-skill">
+    <h2 id="h-skill">Let Claude do it: the skill</h2>
+    <div class="body">
+      <p>The skill gives Claude the sculpture element, all 20 shapes and the instructions for wiring them into a site. With it installed, you describe what you want and Claude copies the files in, writes the settings and places the sculpture on your page.</p>
+      <ol class="steps">
+        <li><strong>Download it.</strong> <a href="dist/particle-sculpture-skill.zip" download>particle-sculpture-skill.zip</a> (about 3 MB), or take the <code>skill/particle-sculpture</code> folder from <a href="https://github.com/0sen/particle-studio" target="_blank" rel="noopener">GitHub</a>.</li>
+        <li><strong>Install it.</strong> In Claude Code, unzip it so the folder sits at <code>~/.claude/skills/particle-sculpture</code> (or <code>.claude/skills/particle-sculpture</code> inside one project). In the Claude apps, upload the zip in Settings, under Capabilities, in the Skills list.</li>
+        <li><strong>Ask.</strong> Start a new chat and use one of the prompts below. Naming the skill is optional, but it makes sure Claude uses it.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="prompts" aria-labelledby="h-prompts">
+    <h2 id="h-prompts">Prompts to copy</h2>
+    <div class="body">
+      <p>Change the parts in [brackets]. Each one works with the skill installed.</p>
+      <div class="prompts" id="prompt-list"></div>
+    </div>
+  </section>
+
+  <section class="block" id="sketchfab" aria-labelledby="h-sketchfab">
+    <h2 id="h-sketchfab">Get shapes from Sketchfab</h2>
+    <div class="body">
+      <p><a href="https://sketchfab.com" target="_blank" rel="noopener">Sketchfab</a> hosts many free 3D models. Any model with one clear outline can become a shape.</p>
+      <ol class="steps">
+        <li><strong>Search, then filter.</strong> Search for the object and turn on the Downloadable filter, so you only see models you can take.</li>
+        <li><strong>Check the licence.</strong> It is shown in the details under the viewer. See the table below.</li>
+        <li><strong>Download as GLB.</strong> Press Download 3D Model (a free account is needed) and choose GLB. The glTF option is a zip of several files and will not load here.</li>
+        <li><strong>Upload it.</strong> In the studio, use Upload first shape or Upload second shape. Files up to 25 MB work. If the shape arrives lying down, a rotated copy can be baked from the command line (see GitHub), or ask Claude to do it with the skill.</li>
+        <li><strong>Keep the credit.</strong> For a CC BY model, note the title, the author, the model's address and the licence, and show them on your site.</li>
+      </ol>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Licence</th><th scope="col">Can you use it?</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">CC0</th><td>Yes. No conditions.</td></tr>
+            <tr><th scope="row">CC BY</th><td>Yes, with a visible credit to the author.</td></tr>
+            <tr><th scope="row">CC BY-SA</th><td>Only if you accept that your adapted shape carries the same licence.</td></tr>
+            <tr><th scope="row">Any NC licence</th><td>Not on a commercial site.</td></tr>
+            <tr><th scope="row">Any ND licence</th><td>No. Turning a model into particles changes it, which ND does not allow.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">A credit can read: "Rocket" by Jane Doe (link to the model), CC BY 4.0. Changes: sampled to points. This is general guidance, not legal advice; the licence text on the model's page is what counts.</p>
+      <p class="note">What makes a good shape: one solid object with a recognisable outline. Thin or hollow things (bicycles, cages, trees with leaves) turn into a haze at 20,000 points.</p>
+    </div>
+  </section>
+
+  <section class="block" id="faq" aria-labelledby="h-faq">
+    <h2 id="h-faq">Questions</h2>
+    <div class="body faq">
+      <details>
+        <summary>What can I upload?</summary>
+        <p>Images as PNG, JPG or SVG up to 10 MB, and 3D models as GLB or OBJ up to 25 MB. A logo or silhouette on a plain or transparent background works best for images. A GLB must be a single file and must not use Draco or meshopt compression.</p>
+      </details>
+      <details>
+        <summary>Are my uploads sent anywhere?</summary>
+        <p>No. Files are read in your browser and turned into points there. Nothing is uploaded to a server.</p>
+      </details>
+      <details>
+        <summary>What is in the export?</summary>
+        <p>The element (<code>particle-sculpture.js</code>, with three.js inside), your settings (<code>sculpture.json</code>), the two shapes (<code>subject-a.pts</code>, <code>subject-b.pts</code>), a preview image used as a fallback (<code>poster.png</code>), the three.js licence, and a credits file when a shape needs one. Keep them together in one folder.</p>
+      </details>
+      <details>
+        <summary>The sculpture is blank on my site. Why?</summary>
+        <p>Most often a file path is wrong, so the settings or a shape file returns "not found". Check that all the files sit in one folder and that the two lines point at it. The page must be opened from a web server; opening the HTML file straight from your disk blocks the files from loading.</p>
+      </details>
+      <details>
+        <summary>My scroll sculpture scrolls away instead of staying put.</summary>
+        <p>Something that contains it has <code>overflow</code> set to hidden, auto or scroll, which stops it from pinning. Remove that from the containers around the element. Also check the element is taller than the screen.</p>
+      </details>
+      <details>
+        <summary>Does it work on phones, and with reduced motion?</summary>
+        <p>Phones and narrow screens draw at most 8,000 particles so it stays light. If a visitor has asked their device for reduced motion, the shapes crossfade instead of flying and nothing moves on its own. Both happen automatically.</p>
+      </details>
+      <details>
+        <summary>Which browsers does it support?</summary>
+        <p>It needs WebGL 2, which current Chrome, Edge, Firefox and Safari provide. It has only been tested in Chrome so far. Where it cannot run, the preview image from the export is shown instead.</p>
+      </details>
+      <details>
+        <summary>Can I show more than two shapes?</summary>
+        <p>One element holds two. For a longer sequence, stack several elements, or see how the <a href="evolution.html">five shapes page</a> chains pairs in code.</p>
+      </details>
+      <details>
+        <summary>Do I need to credit anything?</summary>
+        <p>The brain, lightbulb and car shapes come from CC BY 4.0 models, so a credit must be shown where you publish them. The export dialog gives you the exact text. The other 17 library shapes are generated in code and need no credit. Keep <code>LICENSES.txt</code> with the files for three.js.</p>
+      </details>
+      <details>
+        <summary>What does it cost, and what is the licence?</summary>
+        <p>It is free. The code is MIT licensed and on <a href="https://github.com/0sen/particle-studio" target="_blank" rel="noopener">GitHub</a>.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Particle Studio is open source under the MIT licence. Built with <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT).</p>
+</footer>
+<script type="module" src="demo/guide.js"></script>
+</body>
+</html>

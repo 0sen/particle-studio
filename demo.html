@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b0c">
+<title>Particle sculpture demo</title>
+<link rel="stylesheet" href="demo/demo.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<main class="demo">
+  <section class="stage" id="stage" aria-label="Sculpture">
+    <canvas id="canvas" aria-label="Particle sculpture"></canvas>
+    <p class="stage-note" id="note" role="status"></p>
+    <div class="caption" aria-live="polite">
+      <p class="caption-title" id="caption-title"></p>
+      <ul class="caption-names" id="caption-names"></ul>
+    </div>
+  </section>
+
+  <aside class="panel" aria-label="Controls">
+    <header class="panel-head">
+      <h1>Particle sculpture</h1>
+      <p>Move over the shape, click it, and change anything below. <a href="guide.html">How to use it on your own site</a>.</p>
+    </header>
+
+    <section class="group" aria-labelledby="h-shape">
+      <h2 id="h-shape">Shape</h2>
+      <label class="field">
+        <span class="field-label">Pair</span>
+        <select id="pair"></select>
+      </label>
+      <div class="field">
+        <label class="field-label" for="progress">Morph <output id="progress-out" for="progress"></output></label>
+        <div class="row">
+          <input id="progress" type="range" min="0" max="1" step="0.001" value="0">
+          <button id="play" class="btn" type="button">Play</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="group" aria-labelledby="h-colour">
+      <h2 id="h-colour">Colour</h2>
+      <div class="field">
+        <span class="field-label" id="l-ground">Background</span>
+        <div class="grounds" id="grounds" role="group" aria-labelledby="l-ground"></div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="grouping">Colour grouping <output id="grouping-out" for="grouping"></output></label>
+        <input id="grouping" type="range" min="0" max="1" step="0.05" value="0.7">
+      </div>
+      <div class="field">
+        <label class="field-label" for="bands">Band detail <output id="bands-out" for="bands"></output></label>
+        <input id="bands" type="range" min="0.4" max="6" step="0.1" value="1.6">
+      </div>
+      <div class="field">
+        <div class="combo-bar">
+          <span class="field-label" id="l-combos">Sanzo Wada combinations</span>
+          <button id="shuffle" class="btn" type="button">Shuffle</button>
+        </div>
+        <div class="segments" id="sizes" role="group" aria-label="Colours per combination">
+          <button type="button" data-size="0" aria-pressed="true">All</button>
+          <button type="button" data-size="2" aria-pressed="false">2 colours</button>
+          <button type="button" data-size="3" aria-pressed="false">3 colours</button>
+          <button type="button" data-size="4" aria-pressed="false">4 colours</button>
+        </div>
+        <div class="combos" id="combos" role="group" aria-labelledby="l-combos" tabindex="-1"></div>
+      </div>
+    </section>
+
+    <section class="group" aria-labelledby="h-particles">
+      <h2 id="h-particles">Particles</h2>
+      <div class="field">
+        <label class="field-label" for="count">Count <output id="count-out" for="count"></output></label>
+        <input id="count" type="range" min="2000" max="60000" step="1000" value="20000">
+      </div>
+      <div class="field">
+        <label class="field-label" for="size">Size <output id="size-out" for="size"></output></label>
+        <input id="size" type="range" min="0.004" max="0.05" step="0.001" value="0.014">
+      </div>
+      <div class="field">
+        <label class="field-label" for="backdrop">Background glyphs <output id="backdrop-out" for="backdrop"></output></label>
+        <input id="backdrop" type="range" min="0" max="1200" step="20" value="260">
+      </div>
+      <div class="field">
+        <span class="field-label" id="l-glyphs">Glyphs</span>
+        <div class="glyphs" id="glyphs" role="group" aria-labelledby="l-glyphs"></div>
+      </div>
+    </section>
+
+    <section class="group" aria-labelledby="h-motion">
+      <h2 id="h-motion">Motion</h2>
+      <div class="field">
+        <span class="field-label" id="l-hover">Hover effect</span>
+        <div class="segments" id="hover" role="group" aria-labelledby="l-hover"></div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="radius">Hover reach <output id="radius-out" for="radius"></output></label>
+        <input id="radius" type="range" min="0.05" max="1" step="0.01" value="0.35">
+      </div>
+      <label class="check">
+        <input id="rotate" type="checkbox" checked>
+        <span>Slow rotation</span>
+      </label>
+    </section>
+
+    <footer class="credits">
+      <div id="model-credits"></div>
+      <p>Colours from Sanzo Wada, A Dictionary of Color Combinations (1933), using the
+        <a href="https://github.com/mattdesl/dictionary-of-colour-combinations" target="_blank" rel="noopener">dataset by Matt DesLauriers</a> (MIT).</p>
+    </footer>
+  </aside>
+</main>
+<script type="module" src="demo/demo.js"></script>
+</body>
+</html>

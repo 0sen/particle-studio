@@ -1,0 +1,7 @@
+{
+  // Static demo site: the studio (/), the demo page (/demo) and the five-shape page (/evolution).
+  "name": "particle-studio",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./" },
+  "routes": [{ "pattern": "particles.shirlaw.app", "custom_domain": true }]
+}

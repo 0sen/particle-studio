@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b0c">
+<title>Particle Studio</title>
+<link rel="stylesheet" href="src/studio/studio.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<main class="studio" id="studio" data-sheet="peek">
+  <section class="stage" aria-label="Preview">
+    <canvas id="preview" aria-label="Particle sculpture preview"></canvas>
+    <p class="stage-fallback" aria-hidden="true">The live preview needs WebGL, which this browser does not provide. The controls still respond.</p>
+    <p id="status" class="status" aria-live="polite"></p>
+  </section>
+
+  <aside class="panel" aria-label="Controls">
+    <header class="panel-head">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 3.5 10 9.5H3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="17.5" cy="6.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3.6" y="14.1" width="6" height="6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17.5" cy="17.1" r="2" fill="currentColor"/></svg>
+      <h1>Particle Studio</h1>
+      <a class="head-link" href="guide.html">Guide</a>
+      <button id="sheet-toggle" class="sheet-toggle" type="button" aria-expanded="false" aria-controls="panel-body">
+        <span class="sheet-toggle-label">Controls</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </header>
+
+    <div class="panel-body" id="panel-body">
+      <section class="group" aria-labelledby="h-subject">
+        <h2 id="h-subject">Subject</h2>
+        <div id="pairs" class="pairs"></div>
+        <div id="credits" class="credits"></div>
+
+        <div class="slots">
+          <div class="slot">
+            <label class="field">
+              <span class="field-label">First subject</span>
+              <select id="subject-a"></select>
+            </label>
+            <label class="field file">
+              <span class="field-label">Upload first shape</span>
+              <input id="upload-a" type="file" accept=".png,.jpg,.jpeg,.svg,.glb,.obj">
+            </label>
+          </div>
+          <div class="slot">
+            <label class="field">
+              <span class="field-label">Second subject</span>
+              <select id="subject-b"></select>
+            </label>
+            <label class="field file">
+              <span class="field-label">Upload second shape</span>
+              <input id="upload-b" type="file" accept=".png,.jpg,.jpeg,.svg,.glb,.obj">
+            </label>
+          </div>
+        </div>
+        <p class="hint">PNG, JPG or SVG up to 10 MB. GLB or OBJ up to 25 MB. Files stay on your device.</p>
+        <p id="error" class="error" role="alert"></p>
+      </section>
+
+      <section class="group" aria-labelledby="h-glyph">
+        <h2 id="h-glyph">Glyph</h2>
+        <div id="glyphs" class="glyphs"></div>
+        <p class="hint">Pick one or more. Each particle draws one of the selected shapes.</p>
+      </section>
+
+      <section class="group" aria-labelledby="h-colour">
+        <h2 id="h-colour">Colour</h2>
+        <div id="palettes" class="palettes"></div>
+        <div class="swatches">
+          <label class="swatch"><input type="color" id="c0"><span>Colour 1</span></label>
+          <label class="swatch"><input type="color" id="c1"><span>Colour 2</span></label>
+          <label class="swatch"><input type="color" id="c2"><span>Colour 3</span></label>
+          <label class="swatch"><input type="color" id="c3"><span>Colour 4</span></label>
+        </div>
+        <div class="split">
+          <label class="field inline colour-field"><input type="color" id="bg"><span>Background</span></label>
+          <label class="field inline check"><input type="checkbox" id="use-colors" disabled><span>Use image colours</span></label>
+        </div>
+        <label class="field range">
+          <span class="field-head"><span class="field-label">Colour grouping</span><output class="readout" for="grouping" data-readout="progress" aria-hidden="true"></output></span>
+          <input type="range" id="grouping" min="0" max="1" step="0.05">
+        </label>
+        <label class="field range">
+          <span class="field-head"><span class="field-label">Band detail</span><output class="readout" for="bands" data-readout="tenth" aria-hidden="true"></output></span>
+          <input type="range" id="bands" min="0.4" max="6" step="0.1">
+        </label>
+        <p class="hint">Grouping makes neighbouring particles share a colour, so the palette falls in bands.</p>
+      </section>
+
+      <section class="group" aria-labelledby="h-density">
+        <h2 id="h-density">Density and size</h2>
+        <label class="field range">
+          <span class="field-head"><span class="field-label">Particles</span><output class="readout" for="count" data-readout="count" aria-hidden="true"></output></span>
+          <input type="range" id="count" min="2000" max="60000" step="1000">
+        </label>
+        <label class="field range">
+          <span class="field-head"><span class="field-label">Glyph size</span><output class="readout" for="size" data-readout="size" aria-hidden="true"></output></span>
+          <input type="range" id="size" min="0.008" max="0.05" step="0.001">
+        </label>
+        <label class="field range">
+          <span class="field-head"><span class="field-label">Background glyphs</span><output class="readout" for="backdrop" data-readout="count" aria-hidden="true"></output></span>
+          <input type="range" id="backdrop" min="0" max="1200" step="20">
+        </label>
+        <p class="hint">Phones show at most 8,000 particles and 300 background glyphs.</p>
+      </section>
+
+      <section class="group" aria-labelledby="h-transition">
+        <h2 id="h-transition">Transition</h2>
+        <fieldset class="segmented">
+          <legend class="field-label">Direction</legend>
+          <div class="segments">
+            <label><input type="radio" name="direction" value="down"><span>Down (scroll)</span></label>
+            <label><input type="radio" name="direction" value="side"><span>Side (swipe)</span></label>
+          </div>
+        </fieldset>
+        <label class="field range">
+          <span class="field-head"><span class="field-label">Preview</span><output class="readout" for="progress" data-readout="progress" aria-hidden="true"></output></span>
+          <input type="range" id="progress" min="0" max="1" step="0.001" value="0">
+        </label>
+      </section>
+
+      <section class="group" aria-labelledby="h-interaction">
+        <h2 id="h-interaction">Interaction</h2>
+        <label class="field">
+          <span class="field-label">Hover</span>
+          <select id="hover-mode"></select>
+        </label>
+        <label class="field range">
+          <span class="field-head"><span class="field-label">Hover radius</span><output class="readout" for="hover-radius" data-readout="radius" aria-hidden="true"></output></span>
+          <input type="range" id="hover-radius" min="0.05" max="1" step="0.01">
+        </label>
+        <label class="field inline check"><input type="checkbox" id="idle"><span>Slow rotation</span></label>
+      </section>
+    </div>
+
+    <footer class="panel-foot">
+      <button id="export" type="button" class="primary">
+        <span>Export</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </footer>
+  </aside>
+</main>
+
+<dialog id="export-panel" aria-labelledby="export-title">
+  <h2 id="export-title">Export</h2>
+  <p class="dialog-lead">Download the bundle, put its files in one folder on your site, and add this where the sculpture should appear:</p>
+  <pre id="snippet"></pre>
+  <div id="export-credits" class="notice" hidden></div>
+  <p id="export-error" class="error" role="alert"></p>
+  <p class="hint">The bundle also holds LICENSES.txt, the MIT licence of three.js, which is built into particle-sculpture.js. Keep it with the other files.</p>
+  <p class="hint">For a scroll-driven (down) sculpture, give the element a height above 100vh, for example <code>style="height: 300vh"</code>. The canvas stays pinned while the page scrolls through it.</p>
+  <div class="dialog-actions">
+    <button id="copy" type="button">Copy snippet</button>
+    <button id="download" type="button" class="primary">Download bundle</button>
+    <button id="close-export" type="button" class="ghost">Close</button>
+  </div>
+</dialog>
+
+<script type="module" src="src/studio/studio.js"></script>
+<script type="module" src="src/studio/ui.js"></script>
+</body>
+</html>
