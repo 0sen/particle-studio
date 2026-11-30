@@ -7,15 +7,23 @@ import { SVG, makeGlb, makeGlbWithExternalBuffer } from './fixtures.js';
 const manifest = JSON.parse(readFileSync(new URL('../library/manifest.json', import.meta.url), 'utf8'));
 const credited = new Set(manifest.credits.map((c) => c.subject));
 
-async function open(page) {
-  await page.goto('/');
+// The studio as it opens: globe to brain.
+async function start(page, url = '/') {
+  await page.goto(url);
   await expect(page.locator('#status')).toContainText('particles', { timeout: 20000 });
+}
+
+// The studio on the first library pair, brain to lightbulb (both from credited models).
+async function open(page) {
+  await start(page);
+  await page.locator('#pairs [data-pair="brain-lightbulb"]').click();
+  await expect(page.locator('#status')).toContainText('brain → lightbulb', { timeout: 20000 });
 }
 const coverage = (page) => page.evaluate(() => window.__sculpture.coverage());
 
-test('loads the first pair and renders', async ({ page }) => {
-  await open(page);
-  await expect(page.locator('#status')).toContainText('brain → lightbulb');
+test('opens on globe to brain and renders', async ({ page }) => {
+  await start(page);
+  await expect(page.locator('#status')).toContainText('globe → brain');
   expect(await coverage(page)).toBeGreaterThan(0.005);
 });
 
@@ -338,15 +346,15 @@ test('the same credited subject in both slots is credited once', async ({ page }
   await expect(page.locator('#credits')).toContainText('Brain');
 });
 
-test('both subject pickers show the first pair while it is still loading', async ({ page }) => {
+test('both subject pickers show the opening shapes while they are still loading', async ({ page }) => {
   const release = await hold(page, '**/library/*.pts');
   await page.goto('/');
   await expect(page.locator('#subject-b option')).not.toHaveCount(0);
-  await expect(page.locator('#subject-a')).toHaveValue('brain');
-  await expect(page.locator('#subject-b')).toHaveValue('lightbulb');
+  await expect(page.locator('#subject-a')).toHaveValue('globe');
+  await expect(page.locator('#subject-b')).toHaveValue('brain');
   release();
-  await expect(page.locator('#status')).toContainText('brain → lightbulb', { timeout: 20000 });
-  await expect(page.locator('#subject-b')).toHaveValue('lightbulb');
+  await expect(page.locator('#status')).toContainText('globe → brain', { timeout: 20000 });
+  await expect(page.locator('#subject-b')).toHaveValue('brain');
 });
 
 // ---- settings reach the preview without needless rebuilds ----
@@ -426,4 +434,85 @@ test('a GLB that names an external buffer makes no request and is reported as un
   await expect(page.locator('#error')).toHaveText('This 3D file could not be read.', { timeout: 20000 });
   await expect(page.locator('#status')).toContainText('brain → lightbulb');
   expect(outside).toEqual([]);
+});
+
+const progress = (page) => page.evaluate(() => window.__sculpture.progress);
+
+test('the stage controls jump between the two shapes and play and pause the morph', async ({ page }) => {
+  await start(page);
+  await expect(page.locator('#transport')).toBeVisible();
+  await expect(page.locator('#show-a')).toHaveText('globe');
+  await expect(page.locator('#show-b')).toHaveText('brain');
+  await expect(page.locator('#show-a')).toHaveAttribute('aria-pressed', 'true');
+
+  await page.locator('#show-b').click();
+  await expect.poll(() => progress(page), { timeout: 20000 }).toBe(1);
+  await expect(page.locator('#show-b')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#progress')).toHaveValue('1');
+
+  await page.locator('#play').click();
+  await expect(page.locator('#play')).toHaveAttribute('aria-label', 'Pause transition');
+  await expect.poll(() => progress(page), { timeout: 20000 }).toBeLessThan(1);
+  await page.locator('#play').click();
+  await expect(page.locator('#play')).toHaveAttribute('aria-label', 'Play transition');
+  const held = await progress(page);
+  await page.waitForTimeout(400);
+  expect(await progress(page)).toBe(held);
+});
+
+test('dragging the Preview slider stops playback', async ({ page }) => {
+  await start(page);
+  await page.locator('#play').click();
+  await expect(page.locator('#play')).toHaveAttribute('aria-label', 'Pause transition');
+  await page.locator('#progress').fill('0.25');
+  await expect(page.locator('#play')).toHaveAttribute('aria-label', 'Play transition');
+  expect(await progress(page)).toBe(0.25);
+});
+
+test('the first load plays by itself when asked to, and holds still under automation otherwise', async ({ page }) => {
+  await start(page, '/?autoplay=1');
+  await expect(page.locator('#play')).toHaveAttribute('aria-label', 'Pause transition', { timeout: 30000 });
+  await expect.poll(() => progress(page), { timeout: 20000 }).toBeGreaterThan(0);
+
+  await start(page);
+  await page.waitForTimeout(1500);
+  await expect(page.locator('#play')).toHaveAttribute('aria-label', 'Play transition');
+  expect(await progress(page)).toBe(0);
+});
+
+test('with reduced motion nothing plays by itself, and Play jumps to the other shape', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await start(page, '/?autoplay=1');
+  await page.waitForTimeout(1500);
+  expect(await progress(page)).toBe(0);
+  await page.locator('#play').click();
+  expect(await progress(page)).toBe(1);
+  await expect(page.locator('#play')).toHaveAttribute('aria-label', 'Play transition');
+});
+
+test('the transition time slider starts at 5 seconds and sets how long Play takes', async ({ page }) => {
+  await start(page);
+  await expect(page.locator('#duration')).toHaveValue('5');
+  await expect(page.locator('output[for="duration"]')).toHaveText('5.0 s');
+  await page.locator('#duration').fill('2');
+  await expect(page.locator('output[for="duration"]')).toHaveText('2.0 s');
+  await page.locator('#show-b').click();
+  await page.waitForTimeout(700);
+  const part = await progress(page);
+  expect(part).toBeGreaterThan(0);
+  expect(part).toBeLessThan(1); // a 2 second morph is under way, not finished
+  await expect.poll(() => progress(page), { timeout: 20000 }).toBe(1);
+});
+
+// The tests run without a GPU (software WebGL), which is exactly where still mode applies.
+test('without a GPU the preview goes still when left alone and draws again when the morph moves', async ({ page }) => {
+  await start(page);
+  const load = () => page.evaluate(() => window.__sculpture.load);
+  expect((await load()).still).toBe(true);
+  await page.waitForTimeout(1500);
+  const idle = (await load()).frames;
+  await page.waitForTimeout(1500);
+  expect((await load()).frames).toBe(idle);
+  await page.locator('#progress').fill('0.5');
+  await expect.poll(async () => (await load()).frames, { timeout: 10000 }).toBeGreaterThan(idle);
 });

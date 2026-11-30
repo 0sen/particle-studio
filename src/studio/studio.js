@@ -6,6 +6,7 @@ import { sampleImageFile } from '../samplers/image.js';
 import { sampleModelFile } from '../samplers/model.js';
 import { initExport, creditsFor } from './export.js';
 import { glyphIcon, paletteStrip } from './icons.js';
+import { createPlayback, shouldAutoplay } from './playback.js';
 
 const $ = (selector) => document.querySelector(selector);
 const UPLOAD_COUNT = 60000;
@@ -24,6 +25,10 @@ const PALETTES = {
   Mono: ['#f4f1ea', '#c9c5bb', '#8d8a83', '#ffffff'],
 };
 const SLOTS = ['a', 'b'];
+// What the studio opens on. It is not one of the library pairs, so it keeps the default colours.
+const START = { a: 'globe', b: 'brain' };
+const AUTOPLAY_DELAY = 900; // ms the first shape is shown before the morph starts by itself
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // subjects: the library subject name held by each slot, or null once that slot holds an upload.
 // credits: the manifest's credit entries.
@@ -83,8 +88,42 @@ function set(patch) {
   syncControls();
 }
 
+// Moves the morph and the Preview slider together. The slider's own listener does the work, so a
+// position set from code and one dragged by hand take the same path; `moving` tells them apart.
+let moving = false;
+function moveTo(p) {
+  const slider = $('#progress');
+  slider.value = p;
+  moving = true;
+  slider.dispatchEvent(new Event('input'));
+  moving = false;
+}
+
+const playback = createPlayback({
+  getProgress: () => (sculpture ? sculpture.progress : 0),
+  setProgress: moveTo,
+  getDuration: () => state.config.transitionSeconds * 1000,
+  reduced,
+  onState(playing) {
+    const button = $('#play');
+    button.toggleAttribute('data-playing', playing);
+    button.setAttribute('aria-label', playing ? 'Pause transition' : 'Play transition');
+  },
+});
+
+// The two shape buttons show which shape the morph is nearer to.
+function showPosition(p) {
+  $('#show-a').setAttribute('aria-pressed', String(p < 0.5));
+  $('#show-b').setAttribute('aria-pressed', String(p >= 0.5));
+}
+
 function showStatus() {
   if (!sculpture || !state.a || !state.b) return;
+  $('#show-a span').textContent = state.labels[0];
+  $('#show-b span').textContent = state.labels[1];
+  $('#show-a').title = `Show ${state.labels[0]}`;
+  $('#show-b').title = `Show ${state.labels[1]}`;
+  $('#transport').hidden = false;
   $('#status').textContent = `${state.labels[0]} → ${state.labels[1]} · ${sculpture.count.toLocaleString('en')} particles`;
 }
 
@@ -124,6 +163,7 @@ function syncControls() {
   $('#bands').value = c.colorScale;
   $('#backdrop').value = c.fieldCount;
   $(`input[name="direction"][value="${c.direction}"]`).checked = true;
+  $('#duration').value = c.transitionSeconds;
   $('#hover-mode').value = c.hover.mode;
   $('#hover-radius').value = c.hover.radius;
   $('#idle').checked = c.idleRotation;
@@ -306,7 +346,16 @@ function buildControls() {
   for (const radio of document.querySelectorAll('input[name="direction"]')) {
     radio.addEventListener('change', (e) => set({ direction: e.target.value }));
   }
-  $('#progress').addEventListener('input', (e) => { if (sculpture) sculpture.setProgress(Number(e.target.value)); });
+  $('#duration').addEventListener('input', (e) => set({ transitionSeconds: Number(e.target.value) }));
+  $('#progress').addEventListener('input', (e) => {
+    if (!moving) playback.stop(); // dragged by hand
+    const p = Number(e.target.value);
+    if (sculpture) sculpture.setProgress(p);
+    showPosition(p);
+  });
+  $('#play').addEventListener('click', () => playback.toggle());
+  $('#show-a').addEventListener('click', () => playback.goTo(0));
+  $('#show-b').addEventListener('click', () => playback.goTo(1));
   $('#hover-mode').addEventListener('change', (e) => set({ hover: { mode: e.target.value } }));
   $('#hover-radius').addEventListener('input', (e) => set({ hover: { radius: Number(e.target.value) } }));
   $('#idle').addEventListener('change', (e) => set({ idleRotation: e.target.checked }));
@@ -346,7 +395,7 @@ function buildLibraryControls(pairs) {
       option.textContent = name;
       return option;
     }));
-    select.value = i === 0 ? pairs[0].a : pairs[0].b; // the first pair, which loads on start
+    select.value = i === 0 ? START.a : START.b; // what loads on start
     select.addEventListener('change', (e) => {
       const name = e.target.value;
       if (name) loadSlot(i, async () => ({ ps: await loadPts(name), label: name, subject: name }), SUBJECT_ERROR);
@@ -410,7 +459,10 @@ async function start() {
     showError(LIBRARY_ERROR, []);
     return;
   }
-  await choosePair(manifest.pairs[0]);
+  await choosePair({ ...START, direction: state.config.direction, palette: state.config.palette });
+  if (state.a && state.b && shouldAutoplay({ reduced })) {
+    setTimeout(() => { if (!playback.playing && sculpture.progress === 0) playback.play(); }, AUTOPLAY_DELAY);
+  }
 }
 
 start();

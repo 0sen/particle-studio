@@ -11,9 +11,17 @@ const LICENCE_URL = 'https://creativecommons.org/licenses/by/4.0/';
 const CHANGES = 'Sampled to points; textures and colours not used.';
 const TYPES = { js: 'text/javascript', json: 'application/json', html: 'text/html', pts: 'application/octet-stream', txt: 'text/plain' };
 
-async function open(page) {
-  await page.goto('/');
+// The studio as it opens: globe to brain.
+async function start(page, url = '/') {
+  await page.goto(url);
   await expect(page.locator('#status')).toContainText('particles', { timeout: 20000 });
+}
+
+// The studio on the first library pair, brain to lightbulb (both from credited models).
+async function open(page) {
+  await start(page);
+  await page.locator('#pairs [data-pair="brain-lightbulb"]').click();
+  await expect(page.locator('#status')).toContainText('brain → lightbulb', { timeout: 20000 });
 }
 
 async function download(page) {
@@ -213,7 +221,7 @@ test('the download button enables when the first pair lands while the panel is o
   release();
   await expect(page.locator('#download')).toBeEnabled({ timeout: 20000 });
   await expect(page.locator('#export-error')).toHaveText('');
-  await expect(page.locator('#export-credits li')).toHaveCount(2);
+  await expect(page.locator('#export-credits li')).toHaveCount(1);
 });
 
 test('a successful copy or download clears an earlier export error', async ({ page }) => {

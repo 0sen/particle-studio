@@ -13,6 +13,7 @@ export const DEFAULTS = Object.freeze({
   colorScale: 1.6, // how fine the bands are (higher is finer)
   fieldCount: 0, // extra glyphs drifting at several depths behind and in front of the sculpture
   direction: 'down',
+  transitionSeconds: 5, // how long a full morph takes when it plays by itself (arrow buttons, Play)
   hover: { mode: 'repel', radius: 0.35 },
   idleRotation: true,
   poster: null,
@@ -38,6 +39,7 @@ export function resolveConfig(input = {}) {
     colorScale: clamp(input.colorScale, 0.4, 6, DEFAULTS.colorScale),
     fieldCount: Math.round(clamp(input.fieldCount, 0, 2000, DEFAULTS.fieldCount)),
     direction: input.direction === 'side' ? 'side' : 'down',
+    transitionSeconds: clamp(input.transitionSeconds, 2, 10, DEFAULTS.transitionSeconds),
     hover: {
       mode: HOVER_MODES.includes(hover.mode) ? hover.mode : DEFAULTS.hover.mode,
       radius: clamp(hover.radius, 0.05, 1, DEFAULTS.hover.radius),

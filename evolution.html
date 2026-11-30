@@ -3,78 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0b0b0c">
-<title>Five shapes in a row</title>
-<link rel="stylesheet" href="demo/demo.css">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#121010">
+<title>Five shapes in a row: Particle Studio</title>
+<link rel="stylesheet" href="demo/evolution.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
 </script>
 </head>
 <body>
-<main class="demo">
-  <section class="stage" id="stage" aria-label="Sculpture">
-    <canvas id="canvas" aria-label="Particle sculpture"></canvas>
-    <p class="stage-note" id="note" role="status">Loading shapes</p>
-    <div class="caption" aria-live="polite">
-      <p class="caption-title" id="caption-title"></p>
-      <ul class="caption-names" id="caption-names"></ul>
-    </div>
+<main class="walk" id="stage">
+  <canvas id="row" aria-hidden="true"></canvas>
+  <canvas id="walker" role="img" aria-label="Particles forming five figures in turn, from a gorilla to a modern human"></canvas>
+
+  <header class="top">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 3.5 10 9.5H3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="17.5" cy="6.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3.6" y="14.1" width="6" height="6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17.5" cy="17.1" r="2" fill="currentColor"/></svg>
+      <span>Particle Studio</span>
+    </a>
+    <nav aria-label="Pages">
+      <a href="./">Studio</a>
+      <a href="demo.html">Demo</a>
+      <a href="guide.html">Guide</a>
+    </nav>
+    <div class="themes" id="themes" role="group" aria-label="Colours"></div>
+  </header>
+
+  <p class="note" id="note" role="status">Loading shapes</p>
+
+  <section class="caption" aria-live="polite">
+    <p class="index" id="index"></p>
+    <h1 id="name"></h1>
+    <p class="when" id="when"></p>
+    <p class="fact" id="fact"></p>
   </section>
 
-  <aside class="panel" aria-label="Controls">
-    <header class="panel-head">
-      <h1>Five shapes in a row</h1>
-      <p>One sculpture walks through five silhouettes. Drag the timeline, pick a step, or press Play. <a href="guide.html">Guide</a>.</p>
-    </header>
-
-    <section class="group" aria-labelledby="h-timeline">
-      <h2 id="h-timeline">Timeline</h2>
-      <div class="field">
-        <label class="field-label" for="timeline">Position <output id="timeline-out" for="timeline"></output></label>
-        <div class="row">
-          <input id="timeline" type="range" min="0" max="4" step="0.001" value="0">
-          <button id="play" class="btn" type="button">Play</button>
-        </div>
+  <footer class="controls">
+    <button id="play" class="play" type="button" aria-label="Play">
+      <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 3.2v9.6L12.6 8z" fill="currentColor"/></svg>
+      <svg class="icon-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 3h2.4v10H4.5zM9.1 3h2.4v10H9.1z" fill="currentColor"/></svg>
+    </button>
+    <div class="rail" id="rail">
+      <div class="rail-line"><div class="rail-fill" id="rail-fill"></div></div>
+      <div class="stops" id="stops" role="group" aria-label="Figures"></div>
+      <input id="timeline" type="range" min="0" max="4" step="0.001" value="0" aria-label="Position along the row">
+    </div>
+    <details class="about">
+      <summary>About</summary>
+      <div class="about-body">
+        <p>One set of glyphs (3,200 on a large screen) walks a row of five silhouettes. The row is a picture of shape change, not a family tree: these species are not a single line of descent, and the dates are rounded.</p>
+        <p>Silhouettes from <a href="https://www.phylopic.org/" target="_blank" rel="noopener">PhyloPic</a>, released under <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>: gorilla by T. Michael Keesey (after Colin M. L. Burnett), the other four by T. Michael Keesey. Sampled to points and resized.</p>
       </div>
-      <div class="field">
-        <span class="field-label" id="l-steps">Step</span>
-        <div class="steps" id="steps" role="group" aria-labelledby="l-steps"></div>
-      </div>
-    </section>
-
-    <section class="group" aria-labelledby="h-look">
-      <h2 id="h-look">Look</h2>
-      <div class="field">
-        <div class="combo-bar">
-          <span class="field-label" id="l-ground">Background</span>
-          <button id="shuffle" class="btn" type="button">Shuffle colours</button>
-        </div>
-        <div class="grounds" id="grounds" role="group" aria-labelledby="l-ground"></div>
-      </div>
-      <div class="field">
-        <label class="field-label" for="count">Count <output id="count-out" for="count"></output></label>
-        <input id="count" type="range" min="2000" max="60000" step="1000" value="20000">
-      </div>
-      <div class="field">
-        <label class="field-label" for="size">Size <output id="size-out" for="size"></output></label>
-        <input id="size" type="range" min="0.004" max="0.05" step="0.001" value="0.014">
-      </div>
-      <div class="field">
-        <span class="field-label" id="l-hover">Hover effect</span>
-        <div class="segments" id="hover" role="group" aria-labelledby="l-hover"></div>
-      </div>
-    </section>
-
-    <footer class="credits">
-      <p>Silhouettes from <a href="https://www.phylopic.org/" target="_blank" rel="noopener">PhyloPic</a>, all released under
-        <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>:
-        gorilla by T. Michael Keesey (after Colin M. L. Burnett); the other four by T. Michael Keesey. Sampled to points and resized.</p>
-      <p>The row is a picture of shape change, not a family tree: these species are not a single line of descent.</p>
-      <p>Colours from Sanzo Wada, A Dictionary of Color Combinations (1933), using the
-        <a href="https://github.com/mattdesl/dictionary-of-colour-combinations" target="_blank" rel="noopener">dataset by Matt DesLauriers</a> (MIT).</p>
-    </footer>
-  </aside>
+    </details>
+  </footer>
 </main>
 <script type="module" src="demo/evolution.js"></script>
 </body>

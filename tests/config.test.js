@@ -53,3 +53,11 @@ test('posterAlt is kept when a string and defaults to empty', () => {
   assert.equal(resolveConfig({ posterAlt: 'A brain' }).posterAlt, 'A brain');
   assert.equal(resolveConfig({ posterAlt: 5 }).posterAlt, '');
 });
+
+test('transitionSeconds defaults to 5 and is clamped to 2..10', () => {
+  assert.equal(resolveConfig().transitionSeconds, 5);
+  assert.equal(resolveConfig({ transitionSeconds: 7.5 }).transitionSeconds, 7.5);
+  assert.equal(resolveConfig({ transitionSeconds: 0.5 }).transitionSeconds, 2);
+  assert.equal(resolveConfig({ transitionSeconds: 60 }).transitionSeconds, 10);
+  assert.equal(resolveConfig({ transitionSeconds: 'fast' }).transitionSeconds, 5);
+});

@@ -77,6 +77,32 @@ body {
 }
 .status:empty { display: none; }
 
+/* Transition controls over the preview: beside it on wide screens, along its bottom edge on phones. */
+.transport {
+  position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+  width: 132px; padding: 6px;
+  background: rgb(11 11 12 / 0.78); border: 1px solid var(--tile); border-radius: calc(var(--r-ctl) + 6px);
+}
+.transport[hidden] { display: none; }
+.transport button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 0; min-height: 36px; padding: 0 10px;
+  background: var(--raised); color: var(--text);
+  border: 1px solid var(--tile); border-radius: var(--r-ctl);
+  font: 500 var(--fs-body)/1 var(--sans); cursor: pointer;
+}
+.transport button:hover { background: var(--hover); }
+.transport button:active { transform: scale(0.97); }
+.transport-play { background: var(--text) !important; color: var(--on-light) !important; border-color: var(--text) !important; }
+.transport-play svg { width: 16px; height: 16px; }
+.transport-play .icon-pause, .transport-play[data-playing] .icon-play { display: none; }
+.transport-play[data-playing] .icon-pause { display: block; }
+.transport-shape span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: capitalize; }
+.transport-shape[aria-pressed="true"] { border-color: var(--text); }
+.transport-shape[aria-pressed="false"] { color: var(--muted); }
+.studio:has(#subject-a:disabled) .transport { display: none; }
+
 /* Shown only when the studio could not start a preview (it disables the subject pickers). */
 .stage-fallback {
   display: none;
@@ -422,7 +448,14 @@ dialog .error:not(:empty) { margin-top: 14px; }
     grid-template-rows: minmax(0, 1fr) var(--sheet-h, 46dvh);
   }
   .studio[data-sheet="open"] { --sheet-h: 78dvh; }
-  .status { left: 12px; bottom: 12px; max-width: calc(100% - 24px); }
+  .status { left: 12px; top: 12px; bottom: auto; max-width: calc(100% - 24px); }
+  .transport {
+    right: auto; top: auto; left: 50%; bottom: 10px; transform: translateX(-50%);
+    flex-direction: row; width: max-content; max-width: calc(100% - 24px);
+  }
+  .transport button { min-height: 44px; }
+  .transport-play { flex: none; width: 48px; }
+  .transport-shape { flex: 0 1 auto; max-width: 34vw; }
 
   .panel {
     border-left: 0;

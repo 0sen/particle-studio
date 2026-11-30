@@ -8,6 +8,7 @@ const FORMAT = {
   progress: (v) => `${Math.round(Number(v) * 100)}%`,
   radius: (v) => Number(v).toFixed(2),
   tenth: (v) => Number(v).toFixed(1),
+  seconds: (v) => `${Number(v).toFixed(1)} s`,
 };
 
 // Readouts and the filled part of each range track.

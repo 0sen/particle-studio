@@ -3,6 +3,13 @@ import { resolveConfig, effectiveCount, effectiveFieldCount, HOVER_MODES } from 
 import { buildAttributes, hexToRgb } from './attributes.js';
 import { VERTEX, FRAGMENT } from './shaders.js';
 
+// Whether WebGL is drawn on the processor rather than a GPU, going by the renderer's name.
+function softwareRendered(gl) {
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+}
+
 // Probed once per page: the probe's context is released straight away, as browsers cap live contexts.
 let webgl = null;
 export function isWebGLAvailable() {
@@ -21,14 +28,16 @@ export function isWebGLAvailable() {
   return webgl;
 }
 
-export function createSculpture(canvas, configInput = {}) {
+// options.still forces still mode on or off; left out, it follows whether the browser has a GPU (see below).
+export function createSculpture(canvas, configInput = {}, options = {}) {
   if (!isWebGLAvailable()) throw new Error('WebGL unavailable');
 
   let config = resolveConfig(configInput);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 768;
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  // No multisampling: every glyph is a quad whose edges the fragment shader already smooths.
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.setClearColor(0x000000, 0);
 
@@ -138,6 +147,21 @@ export function createSculpture(canvas, configInput = {}) {
   let visible = true;
   let disposed = false;
 
+  // Still mode. A browser with no GPU (a headless or remote one, or one with hardware acceleration off)
+  // draws every pixel on the processor, and a sculpture animating all the time keeps every core busy.
+  // There the engine draws only while something is changing (the morph, a setting, the pointer over the
+  // canvas), rests between those frames, and stops drawing when left alone, so its slow drift and
+  // rotation pause. It is decided once, from the renderer's name: timing frames instead would mistake a
+  // throttled background tab for a slow device.
+  const still = options.still ?? softwareRendered(renderer.getContext());
+  const STILL_REST_MS = 150; // the rest between frames in still mode (about 6 frames a second)
+  if (still) renderer.setPixelRatio(1);
+  let timer = 0; // the rest before the next animation frame is requested
+  let dirty = true; // something changed since the last drawn frame
+  let drawn = 0; // frames drawn by the loop
+
+  const moving = () => dirty || pointer.target > 0 || uniforms.uHoverStrength.value > 0.01 || uniforms.uScatter.value > 0.01;
+
   function render() {
     if (stale) rebuild();
     group.updateMatrixWorld();
@@ -163,15 +187,25 @@ export function createSculpture(canvas, configInput = {}) {
       uniforms.uScatter.value *= Math.exp(-dt * 3.5);
     }
     render();
+    drawn += 1;
+    dirty = false;
     schedule();
-    if (!raf) running = false;
+    if (!raf && !timer) running = false;
   }
 
   function schedule() {
-    if (!raf && visible && !document.hidden && !disposed) {
-      if (!running) { last = performance.now(); running = true; }
-      raf = requestAnimationFrame(frame);
-    }
+    if (raf || timer || !visible || document.hidden || disposed) return;
+    if (still && !moving()) return; // nothing to draw
+    if (!running) { last = performance.now(); running = true; }
+    const request = () => { timer = 0; raf = requestAnimationFrame(frame); };
+    if (still && drawn > 0) timer = setTimeout(request, STILL_REST_MS);
+    else request();
+  }
+
+  // Something changed that the next frame must show.
+  function touch() {
+    dirty = true;
+    schedule();
   }
 
   function onMove(e) {
@@ -179,15 +213,16 @@ export function createSculpture(canvas, configInput = {}) {
     pointer.ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1));
     pointer.tilt.copy(pointer.ndc);
     pointer.target = 1;
+    touch();
   }
-  const onLeave = () => { pointer.target = 0; pointer.tilt.set(0, 0); };
+  const onLeave = () => { pointer.target = 0; pointer.tilt.set(0, 0); touch(); };
   const onDown = (e) => { pointer.down = [e.clientX, e.clientY]; };
   const onCancel = () => { pointer.down = null; };
   function onUp(e) {
     if (!pointer.down) return;
     const moved = Math.hypot(e.clientX - pointer.down[0], e.clientY - pointer.down[1]);
     pointer.down = null;
-    if (moved < 5 && !reduced) uniforms.uScatter.value = 1;
+    if (moved < 5 && !reduced) { uniforms.uScatter.value = 1; touch(); }
   }
 
   canvas.style.touchAction = 'pan-y';
@@ -197,7 +232,7 @@ export function createSculpture(canvas, configInput = {}) {
   canvas.addEventListener('pointerup', onUp);
   canvas.addEventListener('pointercancel', onCancel);
   document.addEventListener('visibilitychange', schedule);
-  const resizeObserver = new ResizeObserver(resize);
+  const resizeObserver = new ResizeObserver(() => { resize(); touch(); });
   resizeObserver.observe(canvas);
   const intersectionObserver = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
@@ -210,10 +245,17 @@ export function createSculpture(canvas, configInput = {}) {
   schedule();
 
   return {
-    setSubjects(a, b) { subjects = [a, b]; invalidate(); },
-    setProgress(p) { uniforms.uProgress.value = Math.max(0, Math.min(1, p)); },
+    setSubjects(a, b) { subjects = [a, b]; invalidate(); touch(); },
+    setProgress(p) {
+      const next = Math.max(0, Math.min(1, p));
+      if (next === uniforms.uProgress.value) return;
+      uniforms.uProgress.value = next;
+      touch();
+    },
     get progress() { return uniforms.uProgress.value; },
     get count() { return count; },
+    // Whether the engine is in still mode (no GPU), and how many frames its loop has drawn.
+    get load() { return { still, frames: drawn }; },
     // Only a change to what the particle buffers hold (count, glyphs, palette, subject colours) rebuilds
     // them; everything else is a uniform or the canvas background.
     update(patch = {}) {
@@ -222,6 +264,7 @@ export function createSculpture(canvas, configInput = {}) {
       config = resolveConfig({ ...config, ...patch, hover });
       applyConfig();
       if (attributeKey() !== before) invalidate();
+      touch();
     },
     snapshot() { render(); return canvas.toDataURL(); },
     coverage() {
@@ -238,6 +281,7 @@ export function createSculpture(canvas, configInput = {}) {
     dispose() {
       disposed = true;
       cancelAnimationFrame(raf);
+      clearTimeout(timer);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerleave', onLeave);
       canvas.removeEventListener('pointerdown', onDown);

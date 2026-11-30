@@ -24,6 +24,7 @@ Every field is optional except `subjects`. A missing or invalid value falls back
 | `colorScale` | `1.6` | 0.4 to 6. How fine the colour bands are. Higher is finer. |
 | `fieldCount` | `0` | 0 to 2000 background glyphs drifting at several depths. Phones show at most 300. |
 | `direction` | `"down"` | `"down"` (scroll-driven) or `"side"` (buttons, swipe and arrow keys). |
+| `transitionSeconds` | `5` | 2 to 10. How long a full morph takes when it plays by itself: the arrow buttons and arrow keys of a side sculpture. Scroll-driven sculptures follow the scroll and ignore it. |
 | `hover.mode` | `"repel"` | `repel`, `magnet`, `swirl`, `ripple` (a colour ripple) or `spin` (spin and grow). |
 | `hover.radius` | `0.35` | 0.05 to 1. The shape fits a sphere of radius 1. |
 | `idleRotation` | `true` | `false` stops the slow turn. |

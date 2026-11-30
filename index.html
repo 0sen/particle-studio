@@ -17,6 +17,14 @@
     <canvas id="preview" aria-label="Particle sculpture preview"></canvas>
     <p class="stage-fallback" aria-hidden="true">The live preview needs WebGL, which this browser does not provide. The controls still respond.</p>
     <p id="status" class="status" aria-live="polite"></p>
+    <div id="transport" class="transport" role="group" aria-label="Transition" hidden>
+      <button id="play" type="button" class="transport-play" aria-label="Play transition">
+        <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 3.2v9.6L12.6 8z" fill="currentColor"/></svg>
+        <svg class="icon-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 3h2.4v10H4.5zM9.1 3h2.4v10H9.1z" fill="currentColor"/></svg>
+      </button>
+      <button id="show-a" type="button" class="transport-shape" aria-pressed="true"><span></span></button>
+      <button id="show-b" type="button" class="transport-shape" aria-pressed="false"><span></span></button>
+    </div>
   </section>
 
   <aside class="panel" aria-label="Controls">
@@ -118,6 +126,11 @@
             <label><input type="radio" name="direction" value="side"><span>Side (swipe)</span></label>
           </div>
         </fieldset>
+        <label class="field range">
+          <span class="field-head"><span class="field-label">Transition time</span><output class="readout" for="duration" data-readout="seconds" aria-hidden="true"></output></span>
+          <input type="range" id="duration" min="2" max="10" step="0.5">
+        </label>
+        <p class="hint">How long a full morph takes when it plays by itself: Play here, and the arrow buttons of a side sculpture.</p>
         <label class="field range">
           <span class="field-head"><span class="field-label">Preview</span><output class="readout" for="progress" data-readout="progress" aria-hidden="true"></output></span>
           <input type="range" id="progress" min="0" max="1" step="0.001" value="0">

@@ -23,7 +23,7 @@
     glyphs: (q.get('glyphs') || 'triangle').split(','),
     hover: { mode: q.get('hover') || 'repel' },
     direction: q.get('direction') || 'down',
-  });
+  }, { still: q.get('still') === '1' }); // the tests have no GPU and step through every frame, so no still mode
   // With ?lib=1, a and b name baked library subjects instead of procedural ones.
   const fromLibrary = async (name) => {
     const res = await fetch(`../library/${encodeURIComponent(name)}.pts`);

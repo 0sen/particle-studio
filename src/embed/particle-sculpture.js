@@ -163,7 +163,7 @@ class ParticleSculpture extends HTMLElement {
       if (config.direction === 'side') {
         const buttons = [...nav.querySelectorAll('button[data-go]')];
         const sync = (p) => { buttons[0].disabled = p <= 0; buttons[1].disabled = p >= 1; };
-        const side = createSideController(canvas, (p) => { sculpture.setProgress(p); sync(p); });
+        const side = createSideController(canvas, (p) => { sculpture.setProgress(p); sync(p); }, { duration: config.transitionSeconds * 1000 });
         this.#side = side;
         sync(0);
         nav.hidden = false;

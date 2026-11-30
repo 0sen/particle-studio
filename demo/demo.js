@@ -4,11 +4,14 @@ import { decodePts } from '../src/core/pts.js';
 import { GLYPHS, HOVER_MODES, DEFAULTS, effectiveCount, effectiveFieldCount } from '../src/core/config.js';
 import { glyphIcon } from '../src/studio/icons.js';
 import { COLOURS, COMBINATIONS } from './wada.js';
+import { createPlayback, shouldAutoplay } from '../src/studio/playback.js';
 
 const $ = (selector) => document.querySelector(selector);
 const DARK = DEFAULTS.background;
 const START_COMBINATION = 232;
 const START_FIELD = 260;
+// What the page opens on; it is listed first, ahead of the library pairs.
+const START_PAIR = { id: 'globe-brain', a: 'globe', b: 'brain', direction: 'side' };
 const mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 768;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -182,22 +185,13 @@ function setProgress(value) {
   if (sculpture) sculpture.setProgress(value);
 }
 
-let playing = 0;
-function play() {
-  cancelAnimationFrame(playing);
-  const from = Number($('#progress').value);
-  const to = from < 0.5 ? 1 : 0;
-  if (reduced) { setProgress(to); return; }
-  const duration = 2600 * Math.abs(to - from);
-  const started = performance.now();
-  const step = (now) => {
-    const t = Math.min(1, (now - started) / duration);
-    const eased = t < 0.5 ? 2 * t * t : 1 - ((-2 * t + 2) ** 2) / 2;
-    setProgress(from + (to - from) * eased);
-    if (t < 1) playing = requestAnimationFrame(step);
-  };
-  playing = requestAnimationFrame(step);
-}
+const playback = createPlayback({
+  getProgress: () => Number($('#progress').value),
+  setProgress,
+  getDuration: () => Number($('#duration').value) * 1000,
+  reduced,
+  onState(playing) { $('#play').textContent = playing ? 'Pause' : 'Play'; },
+});
 
 // Controls -------------------------------------------------------------------------------------
 
@@ -211,15 +205,17 @@ function slider(id, format, apply, { live = true } = {}) {
 }
 
 function buildControls() {
+  const pairs = [START_PAIR, ...manifest.pairs];
   const select = $('#pair');
-  for (const pair of manifest.pairs) {
+  for (const pair of pairs) {
     select.append(Object.assign(document.createElement('option'), { value: pair.id, textContent: `${pair.a} → ${pair.b}` }));
   }
-  select.addEventListener('change', () => choosePair(manifest.pairs.find((p) => p.id === select.value)));
+  select.addEventListener('change', () => choosePair(pairs.find((p) => p.id === select.value)));
 
-  $('#progress').addEventListener('input', (e) => { cancelAnimationFrame(playing); setProgress(Number(e.target.value)); });
-  $('#play').addEventListener('click', play);
+  $('#progress').addEventListener('input', (e) => { playback.stop(); setProgress(Number(e.target.value)); });
+  $('#play').addEventListener('click', () => playback.toggle());
   setProgress(0);
+  slider('duration', (v) => `${v.toFixed(1)} s`, () => {});
 
   if (mobile) $('#count').max = 8000;
   $('#count').value = effectiveCount(DEFAULTS.count, { mobile });
@@ -288,7 +284,8 @@ async function start() {
   const tones = hexesOf(state.combination).map(luminance);
   state.ground = tones.indexOf(Math.min(...tones));
   chooseCombination(state.combination, true);
-  await choosePair(manifest.pairs[0]);
+  await choosePair(START_PAIR);
+  if (shouldAutoplay({ reduced })) setTimeout(() => { if (!playback.playing && Number($('#progress').value) === 0) playback.play(); }, 900);
 }
 
 start();

@@ -28,6 +28,8 @@ npm run serve
 
 Then open http://127.0.0.1:4173/ for the studio. The port can be changed with the `PORT` environment variable. The server listens on 127.0.0.1 only, and it never serves files or folders whose name starts with a dot (such as `.git`).
 
+The studio opens on globe → brain and plays the morph back and forth by itself until you pause it, drag the Preview slider or pick a shape. The play button and the two shape buttons sit over the preview: beside it on wide screens, along its bottom edge on phones. It does not start by itself for visitors who ask for reduced motion, or in an automated browser; `?autoplay=1` and `?autoplay=0` in the address force it on or off. The demo page behaves the same way.
+
 The three.js files the page loads are committed in `vendor/three/`. If they are missing, run `npm run vendor` to copy them from `node_modules/three`.
 
 ## npm scripts
@@ -94,6 +96,7 @@ Every field is optional except `subjects`. A missing or invalid value falls back
 | `colorScale` | `1.6` | 0.4 to 6. How fine the colour bands are. |
 | `fieldCount` | `0` | 0 to 2000 background glyphs drifting at several depths (at most 300 on phones). |
 | `direction` | `"down"` | `"down"` (scroll-driven) or `"side"` (buttons, swipe and arrow keys). |
+| `transitionSeconds` | `5` | 2 to 10. How long a full morph takes when it plays by itself: the arrow buttons and arrow keys of a side sculpture. Scroll-driven sculptures follow the scroll and ignore it. |
 | `hover.mode` | `"repel"` | `repel`, `magnet`, `swirl`, `ripple` (colour ripple) or `spin` (spin and grow). |
 | `hover.radius` | `0.35` | 0.05 to 1, in the sculpture's units (the subject fits a sphere of radius 1). |
 | `idleRotation` | `true` | `false` stops the slow turn. |
@@ -107,7 +110,7 @@ Every field is optional except `subjects`. A missing or invalid value falls back
 
 `isWebGLAvailable()` returns `true` when the browser can create a WebGL 2 context.
 
-`createSculpture(canvas, config)` draws a sculpture into `canvas` and returns an object. `config` takes the same fields as `sculpture.json` (`subjects`, `poster`, `posterAlt` and `credits` are not used by the engine). It throws `Error('WebGL unavailable')` when there is no WebGL 2. The returned object has:
+`createSculpture(canvas, config, options)` draws a sculpture into `canvas` and returns an object. `options.still` (`true` or `false`) forces still mode on or off; left out, it follows whether the browser has a GPU (see "Browsers without a GPU"). `config` takes the same fields as `sculpture.json` (`subjects`, `poster`, `posterAlt` and `credits` are not used by the engine). It throws `Error('WebGL unavailable')` when there is no WebGL 2. The returned object has:
 
 | Member | Description |
 | --- | --- |
@@ -118,9 +121,14 @@ Every field is optional except `subjects`. A missing or invalid value falls back
 | `update(patch)` | Applies a partial config. `hover` is merged with the current hover settings. |
 | `snapshot()` | Renders a frame and returns it as a PNG data URL. |
 | `coverage()` | Renders a frame and returns the fraction of canvas pixels that are not transparent. |
+| `load` | Read-only: `still` (true when the browser has no GPU and the engine draws only on change) and `frames`, the number of frames drawn. |
 | `dispose()` | Stops drawing, removes the listeners and releases the WebGL context. |
 
 The canvas is sized from its CSS size and follows it. The engine draws at the device pixel ratio, up to 2.
+
+### Browsers without a GPU
+
+A browser with no GPU (a headless or remote one, or one with hardware acceleration turned off) draws every pixel on the processor, and a sculpture that animates all the time would keep every core busy. The engine recognises this from the renderer's name (SwiftShader, llvmpipe and the like) and runs in still mode: pixel ratio 1, and it draws only while something is changing (the morph, a setting, the pointer over the canvas) at about six frames a second. Left alone it stops drawing, so its slow drift and rotation pause. With a GPU none of this applies.
 
 ## The .pts format
 
@@ -168,4 +176,4 @@ The colour data in `demo/wada.js` comes from https://github.com/mattdesl/diction
 - **Colour grouping** (`colorGrouping`, 0 to 1, default 0.7; `colorScale`, 0.4 to 6, default 1.6). At 0 each particle picks a palette colour at random. Above 0, neighbours lean towards the same colour, so the palette falls in bands; `colorScale` sets how fine the bands are. Each colour keeps an equal share of the particles.
 - **Background field** (`fieldCount`, 0 to 2,000, default 0; phones show at most 300). Extra glyphs drift at several depths behind and in front of the sculpture. Near ones draw large, soft and faint, far ones small and dim. They ignore the morph, the hover and the rotation, and stand still with reduced motion.
 
-`evolution.html` plays five shapes in a row by chaining pairs; its silhouettes are CC0 files from PhyloPic, listed in `demo/evolution/SOURCES.md`.
+`evolution.html` shows five silhouettes in a row and walks one set of glyphs along it. Two sculptures share the stage: the one behind draws all five figures as faint dots, and the one in front (3,200 glyphs, 1,400 on a phone) morphs from each figure to the next by chaining pairs. It has four colour themes and plays by itself like the studio. The silhouettes are CC0 files from PhyloPic, listed in `demo/evolution/SOURCES.md`.
