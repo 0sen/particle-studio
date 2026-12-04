@@ -40,6 +40,43 @@ toggle.addEventListener('click', () => {
   studio.dataset.sheet = open ? 'open' : 'peek';
 });
 
+// The introduction over the preview: it fades away the first time the visitor does anything. Tab and the
+// modifier keys do not count, so the two buttons can be reached and used from the keyboard.
+const hero = $('#hero');
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function dismissHero() {
+  if (hero.dataset.gone) return;
+  hero.dataset.gone = 'true';
+  removeEventListener('pointerdown', onFirstPointer, true);
+  removeEventListener('keydown', onFirstKey, true);
+  removeEventListener('wheel', dismissHero, true);
+  const focused = hero.contains(document.activeElement);
+  setTimeout(() => {
+    hero.hidden = true;
+    if (focused && hero.contains(document.activeElement)) $('#play').focus();
+  }, reduceMotion() ? 0 : 450);
+}
+function onFirstPointer(e) { if (!hero.contains(e.target)) dismissHero(); }
+function onFirstKey(e) {
+  if (['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key) || hero.contains(e.target)) return;
+  dismissHero();
+}
+addEventListener('pointerdown', onFirstPointer, true);
+addEventListener('keydown', onFirstKey, true);
+addEventListener('wheel', dismissHero, { capture: true, passive: true });
+
+$('#hero-preset').addEventListener('click', () => {
+  dismissHero();
+  if (toggle.getAttribute('aria-expanded') !== 'true' && getComputedStyle(toggle).display !== 'none') toggle.click();
+  $('#start-here').scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+  const first = $('#pairs button');
+  if (first) first.focus({ preventScroll: true });
+});
+$('#hero-export').addEventListener('click', () => {
+  dismissHero();
+  $('#export').click();
+});
+
 // A new error message scrolls into view inside the panel, so it is seen even when the
 // panel was scrolled elsewhere (for example on a phone with the sheet at peek height).
 const error = $('#error');

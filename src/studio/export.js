@@ -130,7 +130,7 @@ export function initExport(state, { poster } = {}) {
       error.textContent = '';
       showReadiness();
       copy.textContent = 'Copied';
-      setTimeout(() => { copy.textContent = 'Copy snippet'; }, 1500);
+      setTimeout(() => { copy.textContent = 'Copy embed snippet'; }, 1500);
     } catch {
       error.textContent = 'Could not copy. Select the snippet and copy it by hand.';
     }

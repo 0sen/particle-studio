@@ -23,6 +23,7 @@
   --fs-body: 13px;
   --fs-head: 14px;
   --fs-title: 15px;
+  --fs-section: 16px;
   --fs-dialog: 20px;
 
   --r-ctl: 6px;
@@ -76,6 +77,29 @@ body {
   pointer-events: none;
 }
 .status:empty { display: none; }
+
+/* The introduction over the preview. Only its buttons take the pointer, so the sculpture under it still
+   answers to hover; it fades away on the visitor's first action (see ui.js). */
+.hero {
+  position: absolute; left: 0; top: 0; z-index: 1;
+  width: min(100%, 31rem);
+  padding: clamp(20px, 3.2vw, 40px);
+  pointer-events: none;
+  transition: opacity 400ms var(--ease), transform 400ms var(--ease);
+}
+.hero::before {
+  content: "";
+  position: absolute; inset: 0 -35% -45% 0; z-index: -1;
+  background: radial-gradient(ellipse at 0 0, rgb(11 11 12 / 0.92) 25%, rgb(11 11 12 / 0) 70%);
+}
+.hero[hidden] { display: none; }
+.hero[data-gone] { opacity: 0; transform: translateY(-6px); }
+.hero-title { margin: 0; font-size: clamp(26px, 3.4vw, 44px); font-weight: 650; line-height: 1.05; letter-spacing: -0.03em; }
+.hero-tagline { margin: 10px 0 0; max-width: 34ch; color: #d2d1cb; font-size: 15px; line-height: 1.5; text-wrap: pretty; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.hero-actions button { min-height: 40px; padding-inline: 16px; white-space: nowrap; pointer-events: auto; }
+.hero[data-gone] button { pointer-events: none; }
+.studio:has(#subject-a:disabled) .hero { display: none; }
 
 /* Transition controls over the preview: beside it on wide screens, along its bottom edge on phones. */
 .transport {
@@ -150,11 +174,35 @@ body {
 .group { padding: 20px 0 22px; }
 .group + .group { border-top: 1px solid var(--line); }
 .group h2 {
-  margin: 0 0 12px;
-  font-size: var(--fs-head);
-  font-weight: 600;
-  letter-spacing: -0.005em;
+  margin: 0 0 14px;
+  font-size: var(--fs-section);
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
+.group h3 { margin: 20px 0 10px; color: var(--muted); font-size: var(--fs-body); font-weight: 600; }
+.group h2 + h3 { margin-top: 0; }
+
+/* Fine-tune: each set of controls folds away, so the first view is the presets. */
+.fold { border-top: 1px solid var(--line); }
+.fold summary {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 46px;
+  font-size: var(--fs-head); font-weight: 600;
+  list-style: none; cursor: pointer;
+  border-radius: var(--r-ctl);
+}
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::after {
+  content: "";
+  width: 7px; height: 7px; margin: 0 5px 3px 0;
+  border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 160ms var(--ease);
+}
+.fold[open] summary::after { margin-bottom: -3px; transform: rotate(-135deg); }
+.fold summary:hover::after { border-color: var(--text); }
+.fold-body { padding: 4px 0 20px; }
+.group:has(> .fold) { padding-bottom: 6px; }
 
 .hint { margin: 10px 0 0; color: var(--muted); font-size: var(--fs-cap); line-height: 1.45; }
 .error { margin: 10px 0 0; color: var(--danger); font-size: var(--fs-body); font-weight: 500; }
@@ -191,6 +239,10 @@ button.primary svg { width: 16px; height: 16px; }
 button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
 button.ghost:hover { color: var(--text); background: var(--raised); }
 #export { width: 100%; min-height: 44px; font-size: var(--fs-head); }
+.made-by { margin: 10px 0 0; color: var(--muted); font-size: var(--fs-cap); line-height: 1.5; }
+.made-by a { color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; }
+.made-by a:hover { text-decoration-color: currentColor; }
+.chat-link { float: right; }
 
 /* Toggle tiles share one selected state: bright edge, lifted fill, small corner tick. */
 .pairs button, .glyphs button, .palettes button { position: relative; text-align: left; border-color: var(--tile); }
@@ -208,8 +260,12 @@ button.ghost:hover { color: var(--text); background: var(--raised); }
 
 /* ---------- Subject ---------- */
 .pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.pairs button { display: grid; gap: 1px; min-height: 52px; padding: 8px 14px 8px 10px; }
-.pair-route { font-size: var(--fs-body); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pairs button { display: grid; align-content: start; gap: 2px; min-height: 52px; padding: 10px 14px 9px 10px; }
+.pair-thumbs { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+.thumb { width: 30px; height: 30px; opacity: 0.72; transition: opacity 120ms var(--ease); }
+.pairs button:hover .thumb, .pairs button[aria-pressed="true"] .thumb { opacity: 1; }
+.pair-arrow::before { content: "→"; color: var(--muted); font-size: var(--fs-cap); }
+.pair-route { font-size: var(--fs-head); font-weight: 600; letter-spacing: -0.005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pair-meaning { color: var(--muted); font-size: var(--fs-cap); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .credits { margin: 12px 0 0; color: var(--muted); font-size: var(--fs-cap); line-height: 1.5; }
@@ -416,7 +472,7 @@ pre {
   color: var(--text);
   font: var(--fs-cap)/1.65 var(--mono);
 }
-code { font-family: var(--mono); font-size: 0.95em; color: var(--text); }
+code { font-family: var(--mono); font-size: 1em; color: var(--text); }
 dialog .hint { margin-top: 14px; }
 dialog .error:not(:empty) { margin-top: 14px; }
 
@@ -434,6 +490,9 @@ dialog .error:not(:empty) { margin-top: 14px; }
 .notice ul { margin: 0; padding-left: 18px; }
 .notice li { margin: 2px 0; overflow-wrap: anywhere; }
 
+.bundle-note { margin: 12px 0 0; color: var(--muted); font-size: var(--fs-body); }
+.bundle-note strong { color: var(--text); font-weight: 600; }
+
 .dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
 .dialog-actions button { min-height: 38px; padding-inline: 14px; }
 #close-export { margin-left: auto; }
@@ -449,6 +508,13 @@ dialog .error:not(:empty) { margin-top: 14px; }
   }
   .studio[data-sheet="open"] { --sheet-h: 78dvh; }
   .status { left: 12px; top: 12px; bottom: auto; max-width: calc(100% - 24px); }
+  .stage:has(.hero:not([hidden])) .status { display: none; }
+  .hero { padding: 14px 16px; }
+  .hero-title { font-size: 22px; }
+  .hero-tagline { margin-top: 6px; font-size: 13px; line-height: 1.45; }
+  .hero-actions { margin-top: 12px; }
+  .hero-actions button { min-height: 44px; }
+  .fold summary { min-height: 48px; }
   .transport {
     right: auto; top: auto; left: 50%; bottom: 10px; transform: translateX(-50%);
     flex-direction: row; width: max-content; max-width: calc(100% - 24px);

@@ -28,7 +28,7 @@ npm run serve
 
 Then open http://127.0.0.1:4173/ for the studio. The port can be changed with the `PORT` environment variable. The server listens on 127.0.0.1 only, and it never serves files or folders whose name starts with a dot (such as `.git`).
 
-The studio opens on globe → brain and plays the morph back and forth by itself until you pause it, drag the Preview slider or pick a shape. The play button and the two shape buttons sit over the preview: beside it on wide screens, along its bottom edge on phones. It does not start by itself for visitors who ask for reduced motion, or in an automated browser; `?autoplay=1` and `?autoplay=0` in the address force it on or off. The demo page behaves the same way.
+The studio opens on globe → brain, with a short introduction over the preview that fades on the first click or key press, and plays the morph there and back once by itself; Play then loops it until you pause it, drag the Preview slider or pick a shape. The panel opens on "Start here" (presets, each with a thumbnail of its two shapes from `library/thumbs.json`, rebuilt by `npm run thumbs`, and your own shapes); the "Fine-tune" sections below it are folded until opened. With reduced motion, Play cross-fades to the other shape once and the slow rotation holds still. The play button and the two shape buttons sit over the preview: beside it on wide screens, along its bottom edge on phones. It does not start by itself for visitors who ask for reduced motion, or in an automated browser; `?autoplay=1` and `?autoplay=0` in the address force it on or off. The demo page behaves the same way.
 
 The three.js files the page loads are committed in `vendor/three/`. If they are missing, run `npm run vendor` to copy them from `node_modules/three`.
 

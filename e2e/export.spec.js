@@ -11,6 +11,11 @@ const LICENCE_URL = 'https://creativecommons.org/licenses/by/4.0/';
 const CHANGES = 'Sampled to points; textures and colours not used.';
 const TYPES = { js: 'text/javascript', json: 'application/json', html: 'text/html', pts: 'application/octet-stream', txt: 'text/plain' };
 
+// The Fine-tune sections start folded; these tests work the controls inside them, so unfold them all.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { for (const d of document.querySelectorAll('details')) d.open = true; }));
+});
+
 // The studio as it opens: globe to brain.
 async function start(page, url = '/') {
   await page.goto(url);

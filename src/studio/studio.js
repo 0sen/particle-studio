@@ -5,7 +5,7 @@ import { validateUpload } from '../samplers/upload.js';
 import { sampleImageFile } from '../samplers/image.js';
 import { sampleModelFile } from '../samplers/model.js';
 import { initExport, creditsFor } from './export.js';
-import { glyphIcon, paletteStrip } from './icons.js';
+import { glyphIcon, paletteStrip, shapeThumb } from './icons.js';
 import { createPlayback, shouldAutoplay } from './playback.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -27,7 +27,8 @@ const PALETTES = {
 const SLOTS = ['a', 'b'];
 // What the studio opens on. It is not one of the library pairs, so it keeps the default colours.
 const START = { a: 'globe', b: 'brain' };
-const AUTOPLAY_DELAY = 900; // ms the first shape is shown before the morph starts by itself
+const BAND_FLIP = 6.4; // the Colour band size slider runs the other way to colorScale (0.4 to 6): bigger is wider
+const AUTOPLAY_DELAY = 900; // ms the first shape is shown before the morph plays by itself, there and back, once
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // subjects: the library subject name held by each slot, or null once that slot holds an upload.
@@ -160,7 +161,7 @@ function syncControls() {
   $('#count').value = c.count;
   $('#size').value = c.glyphSize;
   $('#grouping').value = c.colorGrouping;
-  $('#bands').value = c.colorScale;
+  $('#bands').value = Math.round((BAND_FLIP - c.colorScale) * 10) / 10;
   $('#backdrop').value = c.fieldCount;
   $(`input[name="direction"][value="${c.direction}"]`).checked = true;
   $('#duration').value = c.transitionSeconds;
@@ -341,7 +342,7 @@ function buildControls() {
   $('#count').addEventListener('input', (e) => set({ count: Number(e.target.value) }));
   $('#size').addEventListener('input', (e) => set({ glyphSize: Number(e.target.value) }));
   $('#grouping').addEventListener('input', (e) => set({ colorGrouping: Number(e.target.value) }));
-  $('#bands').addEventListener('input', (e) => set({ colorScale: Number(e.target.value) }));
+  $('#bands').addEventListener('input', (e) => set({ colorScale: Math.round((BAND_FLIP - Number(e.target.value)) * 10) / 10 }));
   $('#backdrop').addEventListener('input', (e) => set({ fieldCount: Number(e.target.value) }));
   for (const radio of document.querySelectorAll('input[name="direction"]')) {
     radio.addEventListener('change', (e) => set({ direction: e.target.value }));
@@ -370,13 +371,22 @@ function buildControls() {
 }
 
 // Controls built from the manifest: the pair buttons and the two subject selects.
-function buildLibraryControls(pairs) {
+function buildLibraryControls(pairs, thumbs) {
   pairList = pairs;
   $('#pairs').replaceChildren(...pairs.map((p) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.pair = p.id;
     button.setAttribute('aria-pressed', 'false');
+    if (thumbs && thumbs.subjects[p.a] && thumbs.subjects[p.b]) {
+      const row = document.createElement('span');
+      row.className = 'pair-thumbs';
+      const arrow = document.createElement('span');
+      arrow.className = 'pair-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      row.append(shapeThumb(thumbs.subjects[p.a], thumbs.size), arrow, shapeThumb(thumbs.subjects[p.b], thumbs.size));
+      button.append(row);
+    }
     const route = document.createElement('span');
     route.className = 'pair-route';
     route.textContent = `${p.a} → ${p.b}`;
@@ -448,7 +458,14 @@ async function start() {
 
   if (manifest) {
     state.credits = Array.isArray(manifest.credits) ? manifest.credits : [];
-    buildLibraryControls(manifest.pairs);
+    // The tiles' thumbnails are a nicety: without the file the tiles show their names alone.
+    let thumbs = null;
+    try {
+      const response = await fetch('library/thumbs.json');
+      const data = response.ok ? await response.json() : null;
+      if (data && Number.isInteger(data.size) && data.subjects) thumbs = data;
+    } catch { /* no thumbnails */ }
+    buildLibraryControls(manifest.pairs, thumbs);
   }
   if (!sculpture) {
     showError(WEBGL_ERROR, []);
@@ -461,7 +478,7 @@ async function start() {
   }
   await choosePair({ ...START, direction: state.config.direction, palette: state.config.palette });
   if (state.a && state.b && shouldAutoplay({ reduced })) {
-    setTimeout(() => { if (!playback.playing && sculpture.progress === 0) playback.play(); }, AUTOPLAY_DELAY);
+    setTimeout(() => { if (!playback.playing && sculpture.progress === 0) playback.play(2); }, AUTOPLAY_DELAY);
   }
 }
 

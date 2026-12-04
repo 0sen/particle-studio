@@ -15,8 +15,8 @@ export function shouldAutoplay({ search = location.search, reduced = false, auto
 }
 
 // options.getProgress and options.setProgress read and move the morph. options.getDuration returns how
-// long a full morph takes, in ms; shorter moves take proportionally less. options.reduced: jump instead of
-// gliding, and never loop. options.onState(playing) is called whenever playing starts or stops.
+// long a full morph takes, in ms; shorter moves take proportionally less. options.reduced: make one glide
+// and stop, never loop (with reduced motion the engine cross-fades the shapes instead of moving particles). options.onState(playing) is called whenever playing starts or stops.
 export function createPlayback({ getProgress, setProgress, getDuration = () => 5000, reduced = false, onState = () => {} }) {
   let frame = 0;
   let timer = 0;
@@ -36,7 +36,7 @@ export function createPlayback({ getProgress, setProgress, getDuration = () => 5
 
   function glide(to, done = () => {}) {
     const from = getProgress();
-    if (reduced || from === to) {
+    if (from === to) {
       setProgress(to);
       done();
       return;
@@ -57,16 +57,19 @@ export function createPlayback({ getProgress, setProgress, getDuration = () => 5
     frame = requestAnimationFrame(step);
   }
 
+  let legsLeft = Infinity;
   function leg() {
     glide(getProgress() < 0.5 ? 1 : 0, () => {
-      if (reduced) setPlaying(false);
+      legsLeft -= 1;
+      if (reduced || legsLeft <= 0) setPlaying(false);
       else timer = setTimeout(leg, HOLD_MS);
     });
   }
 
   return {
     get playing() { return playing; },
-    play() { cancel(); setPlaying(true); leg(); },
+    // legs: how many glides to make before stopping by itself (2 is there and back); endless when left out.
+    play(legs = Infinity) { cancel(); legsLeft = legs; setPlaying(true); leg(); },
     stop() { cancel(); setPlaying(false); },
     toggle() { if (playing) this.stop(); else this.play(); },
     // Stops playing and moves to one position (0 is the first shape, 1 the second).

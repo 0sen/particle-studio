@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b0b0c">
+<meta name="description" content="Morph any two shapes into a scroll-driven particle sculpture, then export it for your site.">
 <title>Particle Studio</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="src/studio/studio.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
@@ -16,6 +18,16 @@
   <section class="stage" aria-label="Preview">
     <canvas id="preview" aria-label="Particle sculpture preview"></canvas>
     <p class="stage-fallback" aria-hidden="true">The live preview needs WebGL, which this browser does not provide. The controls still respond.</p>
+
+    <div id="hero" class="hero">
+      <p class="hero-title">Particle Studio</p>
+      <p class="hero-tagline">Morph any two shapes into a scroll-driven particle sculpture, then export it for your site.</p>
+      <div class="hero-actions">
+        <button id="hero-preset" type="button" class="primary">Try a preset</button>
+        <button id="hero-export" type="button">Export bundle</button>
+      </div>
+    </div>
+
     <p id="status" class="status" aria-live="polite"></p>
     <div id="transport" class="transport" role="group" aria-label="Transition" hidden>
       <button id="play" type="button" class="transport-play" aria-label="Play transition">
@@ -39,11 +51,13 @@
     </header>
 
     <div class="panel-body" id="panel-body">
-      <section class="group" aria-labelledby="h-subject">
-        <h2 id="h-subject">Subject</h2>
+      <section class="group" id="start-here" aria-labelledby="h-start">
+        <h2 id="h-start">Start here</h2>
+        <h3 id="h-subject">Presets</h3>
         <div id="pairs" class="pairs"></div>
         <div id="credits" class="credits"></div>
 
+        <h3>Your own shapes</h3>
         <div class="slots">
           <div class="slot">
             <label class="field">
@@ -70,84 +84,98 @@
         <p id="error" class="error" role="alert"></p>
       </section>
 
-      <section class="group" aria-labelledby="h-glyph">
-        <h2 id="h-glyph">Glyph</h2>
-        <div id="glyphs" class="glyphs"></div>
-        <p class="hint">Pick one or more. Each particle draws one of the selected shapes.</p>
-      </section>
+      <section class="group" aria-labelledby="h-tune">
+        <h2 id="h-tune">Fine-tune</h2>
 
-      <section class="group" aria-labelledby="h-colour">
-        <h2 id="h-colour">Colour</h2>
-        <div id="palettes" class="palettes"></div>
-        <div class="swatches">
-          <label class="swatch"><input type="color" id="c0"><span>Colour 1</span></label>
-          <label class="swatch"><input type="color" id="c1"><span>Colour 2</span></label>
-          <label class="swatch"><input type="color" id="c2"><span>Colour 3</span></label>
-          <label class="swatch"><input type="color" id="c3"><span>Colour 4</span></label>
-        </div>
-        <div class="split">
-          <label class="field inline colour-field"><input type="color" id="bg"><span>Background</span></label>
-          <label class="field inline check"><input type="checkbox" id="use-colors" disabled><span>Use image colours</span></label>
-        </div>
-        <label class="field range">
-          <span class="field-head"><span class="field-label">Colour grouping</span><output class="readout" for="grouping" data-readout="progress" aria-hidden="true"></output></span>
-          <input type="range" id="grouping" min="0" max="1" step="0.05">
-        </label>
-        <label class="field range">
-          <span class="field-head"><span class="field-label">Band detail</span><output class="readout" for="bands" data-readout="tenth" aria-hidden="true"></output></span>
-          <input type="range" id="bands" min="0.4" max="6" step="0.1">
-        </label>
-        <p class="hint">Grouping makes neighbouring particles share a colour, so the palette falls in bands.</p>
-      </section>
-
-      <section class="group" aria-labelledby="h-density">
-        <h2 id="h-density">Density and size</h2>
-        <label class="field range">
-          <span class="field-head"><span class="field-label">Particles</span><output class="readout" for="count" data-readout="count" aria-hidden="true"></output></span>
-          <input type="range" id="count" min="2000" max="60000" step="1000">
-        </label>
-        <label class="field range">
-          <span class="field-head"><span class="field-label">Glyph size</span><output class="readout" for="size" data-readout="size" aria-hidden="true"></output></span>
-          <input type="range" id="size" min="0.008" max="0.05" step="0.001">
-        </label>
-        <label class="field range">
-          <span class="field-head"><span class="field-label">Background glyphs</span><output class="readout" for="backdrop" data-readout="count" aria-hidden="true"></output></span>
-          <input type="range" id="backdrop" min="0" max="1200" step="20">
-        </label>
-        <p class="hint">Phones show at most 8,000 particles and 300 background glyphs.</p>
-      </section>
-
-      <section class="group" aria-labelledby="h-transition">
-        <h2 id="h-transition">Transition</h2>
-        <fieldset class="segmented">
-          <legend class="field-label">Direction</legend>
-          <div class="segments">
-            <label><input type="radio" name="direction" value="down"><span>Down (scroll)</span></label>
-            <label><input type="radio" name="direction" value="side"><span>Side (swipe)</span></label>
+        <details class="fold">
+          <summary>Glyph</summary>
+          <div class="fold-body">
+            <div id="glyphs" class="glyphs"></div>
+            <p class="hint">Pick one or more. Each particle draws one of the selected shapes.</p>
           </div>
-        </fieldset>
-        <label class="field range">
-          <span class="field-head"><span class="field-label">Transition time</span><output class="readout" for="duration" data-readout="seconds" aria-hidden="true"></output></span>
-          <input type="range" id="duration" min="2" max="10" step="0.5">
-        </label>
-        <p class="hint">How long a full morph takes when it plays by itself: Play here, and the arrow buttons of a side sculpture.</p>
-        <label class="field range">
-          <span class="field-head"><span class="field-label">Preview</span><output class="readout" for="progress" data-readout="progress" aria-hidden="true"></output></span>
-          <input type="range" id="progress" min="0" max="1" step="0.001" value="0">
-        </label>
-      </section>
+        </details>
 
-      <section class="group" aria-labelledby="h-interaction">
-        <h2 id="h-interaction">Interaction</h2>
-        <label class="field">
-          <span class="field-label">Hover</span>
-          <select id="hover-mode"></select>
-        </label>
-        <label class="field range">
-          <span class="field-head"><span class="field-label">Hover radius</span><output class="readout" for="hover-radius" data-readout="radius" aria-hidden="true"></output></span>
-          <input type="range" id="hover-radius" min="0.05" max="1" step="0.01">
-        </label>
-        <label class="field inline check"><input type="checkbox" id="idle"><span>Slow rotation</span></label>
+        <details class="fold">
+          <summary>Colour</summary>
+          <div class="fold-body">
+            <div id="palettes" class="palettes"></div>
+            <div class="swatches">
+              <label class="swatch"><input type="color" id="c0"><span>Colour 1</span></label>
+              <label class="swatch"><input type="color" id="c1"><span>Colour 2</span></label>
+              <label class="swatch"><input type="color" id="c2"><span>Colour 3</span></label>
+              <label class="swatch"><input type="color" id="c3"><span>Colour 4</span></label>
+            </div>
+            <div class="split">
+              <label class="field inline colour-field"><input type="color" id="bg"><span>Background</span></label>
+              <label class="field inline check"><input type="checkbox" id="use-colors" disabled><span>Use image colours</span></label>
+            </div>
+            <label class="field range">
+              <span class="field-head"><span class="field-label">Colour grouping</span><output class="readout" for="grouping" data-readout="progress" aria-hidden="true"></output></span>
+              <input type="range" id="grouping" min="0" max="1" step="0.05">
+            </label>
+            <label class="field range">
+              <span class="field-head"><span class="field-label">Colour band size</span><output class="readout" for="bands" data-readout="tenth" aria-hidden="true"></output></span>
+              <input type="range" id="bands" min="0.4" max="6" step="0.1">
+            </label>
+            <p class="hint">Grouping makes neighbouring particles share a colour, so the palette falls in bands. Band size sets how wide the bands are.</p>
+          </div>
+        </details>
+
+        <details class="fold">
+          <summary>Density and size</summary>
+          <div class="fold-body">
+            <label class="field range">
+              <span class="field-head"><span class="field-label">Particles</span><output class="readout" for="count" data-readout="count" aria-hidden="true"></output></span>
+              <input type="range" id="count" min="2000" max="60000" step="1000">
+            </label>
+            <label class="field range">
+              <span class="field-head"><span class="field-label">Glyph size</span><output class="readout" for="size" data-readout="size" aria-hidden="true"></output></span>
+              <input type="range" id="size" min="0.008" max="0.05" step="0.001">
+            </label>
+            <label class="field range">
+              <span class="field-head"><span class="field-label">Background glyphs</span><output class="readout" for="backdrop" data-readout="count" aria-hidden="true"></output></span>
+              <input type="range" id="backdrop" min="0" max="1200" step="20">
+            </label>
+            <p class="hint">Phones show at most 8,000 particles and 300 background glyphs.</p>
+          </div>
+        </details>
+
+        <details class="fold">
+          <summary>Transition</summary>
+          <div class="fold-body">
+            <fieldset class="segmented">
+              <legend class="field-label">Direction</legend>
+              <div class="segments">
+                <label><input type="radio" name="direction" value="down"><span>Down (scroll)</span></label>
+                <label><input type="radio" name="direction" value="side"><span>Side (swipe)</span></label>
+              </div>
+            </fieldset>
+            <label class="field range">
+              <span class="field-head"><span class="field-label">Transition time</span><output class="readout" for="duration" data-readout="seconds" aria-hidden="true"></output></span>
+              <input type="range" id="duration" min="2" max="10" step="0.5">
+            </label>
+            <p class="hint">How long a full morph takes when it plays by itself: Play here, and the arrow buttons of a side sculpture.</p>
+            <label class="field range">
+              <span class="field-head"><span class="field-label">Preview</span><output class="readout" for="progress" data-readout="progress" aria-hidden="true"></output></span>
+              <input type="range" id="progress" min="0" max="1" step="0.001" value="0">
+            </label>
+          </div>
+        </details>
+
+        <details class="fold">
+          <summary>Interaction</summary>
+          <div class="fold-body">
+            <label class="field">
+              <span class="field-label">Hover</span>
+              <select id="hover-mode"></select>
+            </label>
+            <label class="field range">
+              <span class="field-head"><span class="field-label">Hover radius</span><output class="readout" for="hover-radius" data-readout="radius" aria-hidden="true"></output></span>
+              <input type="range" id="hover-radius" min="0.05" max="1" step="0.01">
+            </label>
+            <label class="field inline check"><input type="checkbox" id="idle"><span>Slow rotation</span></label>
+          </div>
+        </details>
       </section>
     </div>
 
@@ -156,21 +184,23 @@
         <span>Export</span>
         <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
+      <p class="made-by">Made by <a href="https://shirlaw.com.au" target="_blank" rel="noopener">Shirlaw AI</a><a class="chat-link" href="https://shirlaw.com.au/#contact" target="_blank" rel="noopener">Book a free chat</a></p>
     </footer>
   </aside>
 </main>
 
 <dialog id="export-panel" aria-labelledby="export-title">
   <h2 id="export-title">Export</h2>
-  <p class="dialog-lead">Download the bundle, put its files in one folder on your site, and add this where the sculpture should appear:</p>
+  <p class="dialog-lead">Download the bundle, put its files in one folder on your site, and paste this where the sculpture should appear:</p>
   <pre id="snippet"></pre>
+  <p class="bundle-note"><strong>In the bundle:</strong> the engine (particle-sculpture.js), your settings (sculpture.json), the two shapes, a poster image and the licence files.</p>
   <div id="export-credits" class="notice" hidden></div>
   <p id="export-error" class="error" role="alert"></p>
-  <p class="hint">The bundle also holds LICENSES.txt, the MIT licence of three.js, which is built into particle-sculpture.js. Keep it with the other files.</p>
+  <p class="hint">Keep LICENSES.txt with the other files: it is the MIT licence of three.js, which is built into particle-sculpture.js.</p>
   <p class="hint">For a scroll-driven (down) sculpture, give the element a height above 100vh, for example <code>style="height: 300vh"</code>. The canvas stays pinned while the page scrolls through it.</p>
   <div class="dialog-actions">
-    <button id="copy" type="button">Copy snippet</button>
     <button id="download" type="button" class="primary">Download bundle</button>
+    <button id="copy" type="button">Copy embed snippet</button>
     <button id="close-export" type="button" class="ghost">Close</button>
   </div>
 </dialog>

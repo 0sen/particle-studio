@@ -7,6 +7,11 @@ import { SVG, makeGlb, makeGlbWithExternalBuffer } from './fixtures.js';
 const manifest = JSON.parse(readFileSync(new URL('../library/manifest.json', import.meta.url), 'utf8'));
 const credited = new Set(manifest.credits.map((c) => c.subject));
 
+// The Fine-tune sections start folded; these tests work the controls inside them, so unfold them all.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { for (const d of document.querySelectorAll('details')) d.open = true; }));
+});
+
 // The studio as it opens: globe to brain.
 async function start(page, url = '/') {
   await page.goto(url);
@@ -480,13 +485,18 @@ test('the first load plays by itself when asked to, and holds still under automa
   expect(await progress(page)).toBe(0);
 });
 
-test('with reduced motion nothing plays by itself, and Play jumps to the other shape', async ({ page }) => {
+test('with reduced motion nothing plays by itself, and Play cross-fades to the other shape once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await start(page, '/?autoplay=1');
   await page.waitForTimeout(1500);
   expect(await progress(page)).toBe(0);
+  await page.locator('#duration').fill('2');
   await page.locator('#play').click();
-  expect(await progress(page)).toBe(1);
+  await page.waitForTimeout(500);
+  const part = await progress(page);
+  expect(part).toBeGreaterThan(0);
+  expect(part).toBeLessThan(1); // fading across, not jumping
+  await expect.poll(() => progress(page), { timeout: 20000 }).toBe(1);
   await expect(page.locator('#play')).toHaveAttribute('aria-label', 'Play transition');
 });
 

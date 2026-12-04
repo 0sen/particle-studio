@@ -25,6 +25,24 @@ export function glyphIcon(name) {
   return svg;
 }
 
+// A shape's silhouette from library/thumbs.json (a size x size bitmap packed as hex), drawn as dots.
+export function shapeThumb(hex, size) {
+  const canvas = document.createElement('canvas');
+  const scale = 3; // canvas pixels per cell: sharp on a 2x screen at the size the tiles show it
+  canvas.width = canvas.height = size * scale;
+  canvas.className = 'thumb';
+  canvas.setAttribute('aria-hidden', 'true');
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#eeede8';
+  for (let i = 0; i < size * size; i++) {
+    if (!(parseInt(hex[i >> 2], 16) & (8 >> (i & 3)))) continue;
+    ctx.beginPath();
+    ctx.arc(((i % size) + 0.5) * scale, (Math.floor(i / size) + 0.5) * scale, scale * 0.42, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  return canvas;
+}
+
 export function paletteStrip(colours) {
   const strip = document.createElement('span');
   strip.className = 'strip';

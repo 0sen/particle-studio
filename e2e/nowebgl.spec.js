@@ -2,6 +2,11 @@ import { test, expect } from '@playwright/test';
 
 test.use({ launchOptions: { args: ['--disable-3d-apis'] } });
 
+// The Fine-tune sections start folded; these tests work the controls inside them, so unfold them all.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { for (const d of document.querySelectorAll('details')) d.open = true; }));
+});
+
 test('without WebGL the element shows the poster, logs one error and does not throw', async ({ page }) => {
   const pageErrors = [];
   const errors = [];
